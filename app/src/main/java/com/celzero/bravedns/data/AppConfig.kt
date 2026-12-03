@@ -252,7 +252,8 @@ internal constructor(
         SOCKS5,
         ORBOT,
         TCP,
-        WIREGUARD;
+        WIREGUARD,
+        TOR;
 
         fun isTunProxyOrbot(): Boolean {
             return this == ORBOT
@@ -273,16 +274,23 @@ internal constructor(
         fun isTunProxyTcp(): Boolean {
             return this == TCP
         }
+
+        fun isTunProxyTor(): Boolean {
+            return this == TOR
+        }
+        }
     }
 
     // Provider - Custom - SOCKS5, Http proxy setup.
     // ORBOT - One touch Orbot integration.
+    // TOR - Native Tor integration.
     enum class ProxyProvider {
         NONE,
         CUSTOM,
         ORBOT,
         TCP,
-        WIREGUARD;
+        WIREGUARD,
+        TOR;
 
         fun isProxyProviderCustom(): Boolean {
             return CUSTOM.name == name
@@ -304,6 +312,10 @@ internal constructor(
             return TCP.name == name
         }
 
+        fun isProxyProviderTor(): Boolean {
+            return TOR.name == name
+        }
+
         companion object {
             fun getProxyProvider(name: String): ProxyProvider {
                 return when (name) {
@@ -311,6 +323,7 @@ internal constructor(
                     CUSTOM.name -> CUSTOM
                     ORBOT.name -> ORBOT
                     TCP.name -> TCP
+                    TOR.name -> TOR
                     else -> NONE
                 }
             }
@@ -324,7 +337,8 @@ internal constructor(
         SOCKS5,
         TCP,
         HTTP_SOCKS5,
-        WIREGUARD;
+        WIREGUARD,
+        TOR;
 
         fun isProxyTypeHttp(): Boolean {
             return HTTP.name == name
@@ -350,6 +364,10 @@ internal constructor(
             return WIREGUARD.name == name
         }
 
+        fun isProxyTypeTor(): Boolean {
+            return TOR.name == name
+        }
+
         fun isProxyTypeHasHttp(): Boolean {
             return isProxyTypeHttp() || isProxyTypeHttpSocks5()
         }
@@ -363,7 +381,8 @@ internal constructor(
                 isProxyTypeSocks5() ||
                 isProxyTypeHttpSocks5() ||
                 isProxyTypeTcp() ||
-                isProxyTypeWireguard()
+                isProxyTypeWireguard() ||
+                isProxyTypeTor()
         }
 
         companion object {
@@ -374,6 +393,7 @@ internal constructor(
                     HTTP_SOCKS5.name -> HTTP_SOCKS5
                     WIREGUARD.name -> WIREGUARD
                     TCP.name -> TCP
+                    TOR.name -> TOR
                     else -> NONE
                 }
             }
@@ -1061,8 +1081,13 @@ internal constructor(
             return
         }
 
+        if (provider == ProxyProvider.TOR) {
+            setProxy(proxyType, provider)
+            return
+        }
+
         // custom socks5 does not occupy the provider slot; it runs alongside wireguard,
-        // orbot or the custom http proxy and routes only the apps mapped to it
+        // orbot, tor or the custom http proxy and routes only the apps mapped to it
         if (proxyType.isSocks5Enabled()) {
             setCustomSocks5(true)
         }
@@ -1098,10 +1123,11 @@ internal constructor(
         persistentState.customSocks5Migrated = true
     }
 
-    // resets the provider slot (wireguard, orbot, tcp, custom http); custom socks5 is left
+    // resets the provider slot (wireguard, orbot, tor, tcp, custom http); custom socks5 is left
     // as is, see removeProxy(SOCKS5, CUSTOM) to turn it off
     fun removeAllProxies() {
         removeOrbot()
+        removeTor()
         persistentState.proxyProvider = ProxyProvider.NONE.name
         persistentState.proxyType = ProxyType.NONE.name
         persistentState.updateProxyStatus()
@@ -1109,6 +1135,11 @@ internal constructor(
 
     private fun removeOrbot() {
         OrbotHelper.selectedProxyType = ProxyType.NONE.name
+    }
+
+    private fun removeTor() {
+        TorManager.stop()
+        persistentState.torEnabled = false
     }
 
     fun removeProxy(removeType: ProxyType, removeProvider: ProxyProvider) {
@@ -1166,6 +1197,10 @@ internal constructor(
 
         if (ProxyProvider.ORBOT.name == provider) {
             return TunProxyMode.ORBOT
+        }
+
+        if (ProxyProvider.TOR.name == provider) {
+            return TunProxyMode.TOR
         }
 
         when (type) {
@@ -1252,6 +1287,17 @@ internal constructor(
         val proxyProvider = ProxyProvider.getProxyProvider(persistentState.proxyProvider)
         return canEnableProxy() &&
             (proxyProvider.isProxyProviderNone() || proxyProvider.isProxyProviderOrbot())
+    }
+
+    fun isTorProxyEnabled(): Boolean {
+        val proxyProvider = ProxyProvider.getProxyProvider(persistentState.proxyProvider)
+        return proxyProvider.isProxyProviderTor()
+    }
+
+    fun canEnableTorProxy(): Boolean {
+        val proxyProvider = ProxyProvider.getProxyProvider(persistentState.proxyProvider)
+        return canEnableProxy() &&
+            (proxyProvider.isProxyProviderNone() || proxyProvider.isProxyProviderTor())
     }
 
     suspend fun getConnectedSocks5Proxy(): ProxyEndpoint? {

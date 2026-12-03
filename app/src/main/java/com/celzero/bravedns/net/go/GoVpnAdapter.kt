@@ -131,6 +131,10 @@ class GoVpnAdapter : KoinComponent {
     private var context: Context
     private var externalScope: CoroutineScope
 
+    companion object {
+        @Volatile var instance: GoVpnAdapter? = null
+    }
+
     constructor(
         context: Context,
         externalScope: CoroutineScope,
@@ -141,6 +145,7 @@ class GoVpnAdapter : KoinComponent {
         opts: TunnelOptions) {
         this.context = context
         this.externalScope = externalScope
+        instance = this
         val defaultDns = newDefaultTransport(appConfig.getDefaultDns())
         Logger.i(LOG_TAG_VPN, "$TAG connect tunnel with new params")
         tunnel =
@@ -1155,6 +1160,7 @@ class GoVpnAdapter : KoinComponent {
     suspend fun setCustomProxy(tunProxyMode: AppConfig.TunProxyMode) {
         setSocks5TunnelModeIfNeeded(tunProxyMode)
         setHttpProxyIfNeeded(tunProxyMode)
+        setTorProxyIfNeeded(tunProxyMode)
     }
 
     // Re-add the custom/Orbot proxies from the current app config. Used by the
@@ -1173,6 +1179,7 @@ class GoVpnAdapter : KoinComponent {
 
     // orbot socks5 lives in the provider slot while custom socks5 has its own flag, so the two
     // are registered independently (as ID_ORBOT_BASE and ID_S5_BASE)
+    // Tor socks5 is also in the provider slot (as ID_TOR_BASE)
     private suspend fun setSocks5TunnelModeIfNeeded(tunProxyMode: AppConfig.TunProxyMode) {
         val orbotSocks5 = tunProxyMode.isTunProxyOrbot() &&
             AppConfig.ProxyType.of(appConfig.getProxyType()).isSocks5Enabled()
@@ -1181,6 +1188,9 @@ class GoVpnAdapter : KoinComponent {
         }
         if (appConfig.isCustomSocks5Enabled()) {
             addSocks5Endpoint(AppConfig.TunProxyMode.SOCKS5, appConfig.getSocks5ProxyDetails())
+        }
+        if (tunProxyMode.isTunProxyTor()) {
+            addTorSocks5Endpoint()
         }
     }
 
@@ -1200,6 +1210,39 @@ class GoVpnAdapter : KoinComponent {
             socks5.proxyPort
         )
         Logger.i(LOG_TAG_VPN, "$TAG Socks5 mode set: " + socks5.proxyIP + "," + socks5.proxyPort)
+    }
+
+    suspend fun addTorSocks5Endpoint() {
+        try {
+            val torManager = com.celzero.bravedns.tor.TorManager
+            if (!torManager.isRunning()) {
+                Logger.w(LOG_TAG_VPN, "$TAG Tor is not running, cannot add Tor proxy")
+                return
+            }
+            val socksPort = torManager.getSocksPort()
+            val url = "socks5://127.0.0.1:$socksPort"
+            val res = getProxies()?.addProxy(ProxyManager.ID_TOR_BASE, url)
+            GlobalProxyHandler.track(ProxyManager.ID_TOR_BASE)
+            Logger.i(LOG_TAG_VPN, "$TAG Tor proxy set: $url, success? ${res != null}")
+            logEvent(
+                Severity.LOW,
+                "set tor proxy",
+                "set tor proxy on port $socksPort"
+            )
+        } catch (e: Exception) {
+            Logger.e(LOG_TAG_VPN, "$TAG err setting tor proxy", e)
+            logEvent(
+                Severity.HIGH,
+                "set tor proxy error",
+                "error setting tor proxy, reason: ${e.message}"
+            )
+        }
+    }
+
+    private suspend fun setTorProxyIfNeeded(tunProxyMode: AppConfig.TunProxyMode) {
+        if (tunProxyMode.isTunProxyTor()) {
+            addTorSocks5Endpoint()
+        }
     }
 
     suspend fun removeCustomSocks5Proxy() {
@@ -1981,6 +2024,7 @@ class GoVpnAdapter : KoinComponent {
 
     suspend fun closeTun() {
         remoteServices.clear()
+        instance = null
         try {
             if (tunnel.isConnected) {
                 // this is not the only place where tunnel is disconnected

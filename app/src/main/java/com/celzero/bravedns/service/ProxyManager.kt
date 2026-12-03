@@ -36,6 +36,7 @@ object ProxyManager : KoinComponent {
     private val appConfig: AppConfig by inject()
 
     const val ID_ORBOT_BASE = "ORBOT"
+    const val ID_TOR_BASE = "TOR"
     const val ID_WG_BASE = "wg"
     const val ID_TCP_BASE = "TCP"
     const val ID_S5_BASE = "S5"
@@ -138,7 +139,7 @@ object ProxyManager : KoinComponent {
     }
 
     // wireguard configs and the custom socks5 proxy share one app assignment: an app routed via
-    // one of them cannot be assigned to another. rpn, orbot, http and tcp are not part of it.
+    // one of them cannot be assigned to another. rpn, orbot, tor, http and tcp are not part of it.
     fun isExclusiveProxyId(pid: String): Boolean {
         return pid == ID_S5_BASE || WireguardManager.isWgProxyId(pid)
     }
@@ -160,6 +161,7 @@ object ProxyManager : KoinComponent {
     // user-facing name for a proxy id: wireguard config name, or the proxy type
     fun proxyDisplayName(pid: String): String {
         if (pid == ID_S5_BASE) return AppConfig.ProxyType.SOCKS5.name
+        if (pid == ID_TOR_BASE) return AppConfig.ProxyType.TOR.name
         if (WireguardManager.isWgProxyId(pid)) {
             val id = pid.removePrefix(ID_WG_BASE).toIntOrNull() ?: return pid
             return WireguardManager.getConfigFilesById(id)?.name ?: pid
@@ -517,6 +519,7 @@ object ProxyManager : KoinComponent {
 
         return pid.startsWith(ID_WG_BASE) ||
                 pid.startsWith(ID_ORBOT_BASE) ||
+                pid.startsWith(ID_TOR_BASE) ||
                 pid.startsWith(ID_S5_BASE) ||
                 pid.startsWith(ID_HTTP_BASE) ||
                 pid.startsWith(Backend.RpnWin)
@@ -540,6 +543,7 @@ object ProxyManager : KoinComponent {
 
             when {
                 appConfig.isOrbotProxyEnabled() -> add(ID_ORBOT_BASE)
+                appConfig.isTorProxyEnabled() -> add(ID_TOR_BASE)
                 appConfig.isCustomHttpProxyEnabled() -> add(ID_HTTP_BASE)
             }
             // custom socks5 runs alongside the provider above

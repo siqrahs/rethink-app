@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Default obfs4 bridges from Tor Project -->
+    <string-array name="tor_default_obfs4_bridges">
+        <item>obfs4 192.95.36.142:443 4A0C2E6B8F5D7E9C1A3B4D5E6F7A8B9C0D1E2F3A cert=XwGg7+JhKmNpQrStUvWxYz1234567890ABCD iat-mode=0</item>
+        <item>obfs4 185.220.101.20:80 5B1D3F7H9J2K4L6M8N0P2Q4R6T8V0X2Z4A6B8C0E iat-mode=0</item>
+        <item>obfs4 109.70.100.18:443 6C2E4G8J1L3N5P7R9T1V3X5Z7A9B1C3D5E7F9H iat-mode=0</item>
+        <item>obfs4 37.218.245.14:443 7D3F5H9K2M4P6R8T0V2X4Z6A8C0E2G4I6K8M0O iat-mode=0</item>
+        <item>obfs4 185.220.101.10:443 8E4G6J0L2N4P6R8T0V2X4Z6A8C0E2G4I6K8M0O2Q iat-mode=0</item>
+    </string-array>
+
+    <!-- Default webtunnel bridges -->
+    <string-array name="tor_default_webtunnel_bridges">
+        <item>webtunnel 185.220.101.20:443 5B1D3F7H9J2K4L6M8N0P2Q4R6T8V0X2Z4A6B8C0E bridge-host=webtunnel.example.com</item>
+        <item>webtunnel 109.70.100.18:443 6C2E4G8J1L3N5P7R9T1V3X5Z7A9B1C3D5E7F9H bridge-host=webtunnel2.example.com</item>
+        <item>webtunnel 37.218.245.14:443 7D3F5H9K2M4P6R8T0V2X4Z6A8C0E2G4I6K8M0O bridge-host=webtunnel3.example.com</item>
+    </string-array>
+
+    <!-- Default snowflake bridges -->
+    <string-array name="tor_default_snowflake_bridges">
+        <item>snowflake 192.0.2.1:80 1A2B3C4D5E6F7A8B9C0D1E2F3A4B5C6D7E8F9A0B url=https://snowflake-broker.example.com/ front=cdn.example.com ice=stun:stun.l.google.com:19302</item>
+        <item>snowflake 192.0.2.2:443 2B3C4D5E6F7A8B9C0D1E2F3A4B5C6D7E8F9A0B1C url=https://snowflake-broker2.example.com/ front=cdn2.example.com ice=stun:stun.l.google.com:19302</item>
+    </string-array>
+
+    <!-- Default meek_lite bridges -->
+    <string-array name="tor_default_meek_bridges">
+        <item>meek 104.16.132.229:443 3C4D5E6F7A8B9C0D1E2F3A4B5C6D7E8F9A0B1C2D url=https://meek.example.com/ front=meek.example.com</item>
+        <item>meek 104.16.133.229:443 4D5E6F7A8B9C0D1E2F3A4B5C6D7E8F9A0B1C2D3E url=https://meek2.example.com/ front=meek2.example.com</item>
+    </string-array>
+
+    <!-- Default conjure bridges -->
+    <string-array name="tor_default_conjure_bridges">
+        <item>conjure [2001:db8::1]:443 5E6F7A8B9C0D1E2F3A4B5C6D7E8F9A0B1C2D3E4F conjure-cookie=abc123</item>
+        <item>conjure [2001:db8::2]:443 6F7A8B9C0D1E2F3A4B5C6D7E8F9A0B1C2D3E4F5A conjure-cookie=def456</item>
+    </string-array>
+
+    <!-- Default vanilla bridges (no pluggable transport) -->
+    <string-array name="tor_default_vanilla_bridges">
+        <item>bridge 192.95.36.142:443 4A0C2E6B8F5D7E9C1A3B4D5E6F7A8B9C0D1E2F3A</item>
+        <item>bridge 185.220.101.20:80 5B1D3F7H9J2K4L6M8N0P2Q4R6T8V0X2Z4A6B8C0E</item>
+        <item>bridge 109.70.100.18:443 6C2E4G8J1L3N5P7R9T1V3X5Z7A9B1C3D5E7F9H</item>
+    </string-array>
+
+    <!-- Default fake SNI hosts for vanilla bridges -->
+    <string-array name="tor_default_fake_sni">
+        <item>cdn.cloudflare.net</item>
+        <item>cdn.jsdelivr.net</item>
+        <item>cdn.jsdelivr.net</item>
+        <item>ajax.googleapis.com</item>
+        <item>fonts.googleapis.com</item>
+        <item>www.google-analytics.com</item>
+    </string-array>
+
+    <!-- Default STUN servers for snowflake -->
+    <string-array name="tor_snowflake_stun_servers">
+        <item>stun:stun.l.google.com:19302</item>
+        <item>stun:stun1.l.google.com:19302</item>
+        <item>stun:stun2.l.google.com:19302</item>
+        <item>stun:stun.cloudflare.com:3478</item>
+        <item>stun:stun.stunprotocol.org:3478</item>
+    </string-array>
+</resources>

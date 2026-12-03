@@ -15,6 +15,8 @@
  */
 package com.celzero.bravedns.service
 
+import com.celzero.bravedns.tor.TorProcessManager
+
 class VpnState(requested: Boolean, on: Boolean, connectionState: BraveVPNService.State?) {
 
     var activationRequested = false
@@ -25,6 +27,10 @@ class VpnState(requested: Boolean, on: Boolean, connectionState: BraveVPNService
     // Whether we have a connection to a DOH server, and if so, whether the connection is ready or
     // has recently been failing.
     var connectionState: BraveVPNService.State? = null
+
+    // Tor state
+    var torState: TorProcessManager.TorState = TorProcessManager.TorState.STOPPED
+    var torEnabled = false
 
     init {
         this.activationRequested = requested

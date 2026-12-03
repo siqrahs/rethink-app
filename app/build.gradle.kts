@@ -252,9 +252,13 @@ android {
                 }
             }
             // build unsigned when signing keys are unavailable
+            // For fdroid builds on CI, build unsigned without any signing config
             signingConfig = if (isWebsiteDegoogled) {
                 signingConfigs.getByName("izzyondroid")
                     .takeIf { !System.getenv("IZZYONDROID_KS_FILE").isNullOrEmpty() }
+            } else if (fdroidBuild || isFdroidBuildServer || alphaBuild) {
+                // CI fdroid/alpha builds: explicitly build unsigned
+                null
             } else {
                 signingConfigs.getByName("config")
                     .takeIf { keystorePropertiesFile.exists() && !keystoreProperties.getProperty("storeFile").isNullOrEmpty() }

@@ -278,6 +278,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
 
     private val appConfig by inject<AppConfig>()
     private val orbotHelper by inject<OrbotHelper>()
+    private val torManager by inject<com.celzero.bravedns.tor.TorManager>()
     private val persistentState by inject<PersistentState>()
     private val rdb by inject<RefreshDatabase>()
     private val netLogTracker by inject<NetLogTracker>()
@@ -302,6 +303,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
 
     private lateinit var appInfoObserver: Observer<Collection<AppInfo>>
     private lateinit var orbotStartStatusObserver: Observer<Boolean>
+    private lateinit var torStartStatusObserver: Observer<Boolean>
     private lateinit var dnscryptRelayObserver: Observer<PersistentState.DnsCryptRelayDetails>
     private lateinit var blockedConnsObserver: Observer<Int>
 
@@ -819,6 +821,8 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         persistentState.sharedPreferences.registerOnSharedPreferenceChangeListener(this)
         orbotStartStatusObserver = makeOrbotStartStatusObserver()
         persistentState.orbotConnectionStatus.observeForever(orbotStartStatusObserver)
+        torStartStatusObserver = makeTorStartStatusObserver()
+        persistentState.torConnectionStatus.observeForever(torStartStatusObserver)
         dnscryptRelayObserver = makeDnscryptRelayObserver()
         persistentState.dnsCryptRelays.observeForever(dnscryptRelayObserver)
         Logger.i(LOG_TAG_VPN, "observe pref, dnscrypt relay, app list changes")
@@ -873,6 +877,18 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
 
     private fun makeOrbotStartStatusObserver(): Observer<Boolean> {
         return Observer { settingUpOrbot.set(it) }
+    }
+
+    private fun makeTorStartStatusObserver(): Observer<Boolean> {
+        return Observer { torRunning ->
+            if (torRunning) {
+                Logger.i(LOG_TAG_VPN, "Tor connected, adding Tor proxy to tunnel")
+                vpnAdapter?.addTorSocks5Endpoint()
+            } else {
+                Logger.i(LOG_TAG_VPN, "Tor disconnected")
+                GlobalProxyHandler.untrack(ProxyManager.ID_TOR_BASE)
+            }
+        }
     }
 
     private fun isAppLockEnabled(): Boolean {
@@ -1528,6 +1544,12 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         }
     }
 
+    private fun unobserveTorStartStatus() {
+        if (this::torStartStatusObserver.isInitialized) {
+            persistentState.torConnectionStatus.removeObserver(torStartStatusObserver)
+        }
+    }
+
     private fun unobserveDnsRelay() {
         if (this::dnscryptRelayObserver.isInitialized) {
             persistentState.dnsCryptRelays.removeObserver(dnscryptRelayObserver)
@@ -2028,6 +2050,13 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                 // handleCustomSocks5Change. the proxy app may need to be excluded from vpn,
                 // so restart vpn
                 val reason = "customProxy: ${appConfig.getHttpProxyDetails()}"
+                vpnRestartTrigger.value = reason
+                vpnAdapter?.setCustomProxy(tunProxyMode)
+            }
+
+            AppConfig.ProxyProvider.TOR -> {
+                // Tor proxy is a local SOCKS5 proxy; no app exclusion needed
+                val reason = "torProxy: ${appConfig.isTorProxyEnabled()}"
                 vpnRestartTrigger.value = reason
                 vpnAdapter?.setCustomProxy(tunProxyMode)
             }
@@ -3201,6 +3230,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         TunDnsManager.clearTrackedDnsFilterReasons()
 
         unobserveOrbotStartStatus()
+        unobserveTorStartStatus()
         unobserveAppInfos()
         unobserveDnsRelay()
         persistentState.sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)

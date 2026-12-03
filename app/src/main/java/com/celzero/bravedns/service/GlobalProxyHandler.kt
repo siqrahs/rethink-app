@@ -24,6 +24,7 @@ import com.celzero.bravedns.rpnproxy.RpnProxyManager.RpnType
 import com.celzero.bravedns.service.ProxyManager.ID_HTTP_BASE
 import com.celzero.bravedns.service.ProxyManager.ID_ORBOT_BASE
 import com.celzero.bravedns.service.ProxyManager.ID_S5_BASE
+import com.celzero.bravedns.service.ProxyManager.ID_TOR_BASE
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_PROXY
@@ -227,6 +228,9 @@ object GlobalProxyHandler : KoinComponent {
                 val proxyId = id.substring(ID_WG_BASE.length).toIntOrNull()
                 proxyId != null && WireguardManager.getConfigById(proxyId) != null
             }
+            id == ID_TOR_BASE -> {
+                com.celzero.bravedns.tor.TorManager.isRunning()
+            }
             // S5/HTTP/Orbot have no persistent config to reconcile against
             else -> true
         }
@@ -247,6 +251,11 @@ object GlobalProxyHandler : KoinComponent {
             }
             id.startsWith(ID_WG_BASE) -> {
                 VpnController.addWireGuardProxy(id, force = true)
+            }
+            id == ID_TOR_BASE -> {
+                if (com.celzero.bravedns.tor.TorManager.isRunning()) {
+                    com.celzero.bravedns.net.go.GoVpnAdapter.instance?.addTorSocks5Endpoint()
+                }
             }
             else -> {
                 Logger.w(LOG_TAG_PROXY, "$TAG unknown proxy id, skip re-add: $id")

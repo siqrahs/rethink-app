@@ -95,6 +95,51 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
         // SE Proxy for Anti-Censorship
         const val AUTO_PROXY_ENABLED = "auto_proxy_enabled"
 
+        // Tor settings
+        const val TOR_ENABLED = "tor_enabled"
+        const val TOR_SOCKS_PORT = "tor_socks_port"
+        const val TOR_DNS_PORT = "tor_dns_port"
+        const val TOR_TRANS_PORT = "tor_trans_port"
+        const val TOR_CONTROL_PORT = "tor_control_port"
+        const val TOR_USE_BRIDGES = "tor_use_bridges"
+        const val TOR_BRIDGE_TYPE = "tor_bridge_type"
+        const val TOR_CUSTOM_BRIDGES = "tor_custom_bridges"
+        const val TOR_USE_DEFAULT_BRIDGES = "tor_use_default_bridges"
+        const val TOR_FAKE_SNI = "tor_fake_sni"
+        const val TOR_ENABLE_FAKE_SNI = "tor_enable_fake_sni"
+        const val TOR_DORMANT_CLIENT_TIMEOUT = "tor_dormant_client_timeout"
+        const val TOR_MAX_CIRCUIT_DIRTINESS = "tor_max_circuit_dirtiness"
+        const val TOR_CIRCUIT_BUILD_TIMEOUT = "tor_circuit_build_timeout"
+        const val TOR_LEARN_CIRCUIT_BUILD_TIMEOUT = "tor_learn_circuit_build_timeout"
+        const val TOR_USE_ENTRY_GUARDS = "tor_use_entry_guards"
+        const val TOR_NUM_ENTRY_GUARDS = "tor_num_entry_guards"
+        const val TOR_GUARD_LIFETIME = "tor_guard_lifetime"
+        const val TOR_SAFE_LOGGING = "tor_safe_logging"
+        const val TOR_LOG_LEVEL = "tor_log_level"
+        const val TOR_AVOID_DISK_WRITES = "tor_avoid_disk_writes"
+        const val TOR_DISABLE_NETWORK = "tor_disable_network"
+        const val TOR_CLIENT_ONLY = "tor_client_only"
+        const val TOR_SCHEDULERS_VANILLA = "tor_schedulers_vanilla"
+        const val TOR_IPV6_ENABLED = "tor_ipv6_enabled"
+        const val TOR_PREFER_IPV6 = "tor_prefer_ipv6"
+        const val TOR_EXIT_NODES = "tor_exit_nodes"
+        const val TOR_EXCLUDE_NODES = "tor_exclude_nodes"
+        const val TOR_STRICT_NODES = "tor_strict_nodes"
+        const val TOR_ALLOW_SINGLE_HOP = "tor_allow_single_hop"
+        const val TOR_ALLOW_NON_EXIT = "tor_allow_non_exit"
+        const val TOR_ENFORCE_DISTINCT_SUBNETS = "tor_enforce_distinct_subnets"
+        const val TOR_NEW_CIRCUIT_PERIOD = "tor_new_circuit_period"
+        const val TOR_MAX_CLIENT_CIRCUITS = "tor_max_client_circuits"
+        const val TOR_PATHS_NEEDED = "tor_paths_needed"
+        const val TOR_DISABLE_ALL_SWAP = "tor_disable_all_swap"
+        const val TOR_HARDWARE_ACCEL = "tor_hardware_accel"
+        const val TOR_OBFSPROXY_PATH = "tor_obfsproxy_path"
+        const val TOR_WEBTUNNEL_PATH = "tor_webtunnel_path"
+        const val TOR_SNOWFLAKE_PATH = "tor_snowflake_path"
+        const val TOR_MEEK_PATH = "tor_meek_path"
+        const val TOR_CONJURE_PATH = "tor_conjure_path"
+        const val TOR_FAKE_SNI_HOSTS = "tor_fake_sni_hosts"
+
         // Custom LAN IP settings for VPN tunnel
         const val CUSTOM_LAN_MODE_IPS_CHANGED = "custom_lan_mode_ip_changed"
 
@@ -538,6 +583,7 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     var statsViewMode by intPref("stats_view_mode").withDefault<Int>(StatsViewMode.INSIGHTS.id)
 
     var orbotConnectionStatus: MutableLiveData<Boolean> = MutableLiveData()
+    var torConnectionStatus: MutableLiveData<Boolean> = MutableLiveData()
     var vpnEnabledLiveData: MutableLiveData<Boolean> = MutableLiveData()
     var universalRulesCount: MutableLiveData<Int> = MutableLiveData()
     private val proxyStatus: MutableLiveData<Int> = MutableLiveData()
@@ -689,6 +735,9 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
                 }
                 AppConfig.ProxyProvider.TCP -> {
                     R.string.orbot_socks5
+                }
+                AppConfig.ProxyProvider.TOR -> {
+                    R.string.tor
                 }
                 AppConfig.ProxyProvider.CUSTOM -> {
                     val type = AppConfig.ProxyType.of(proxyType)
@@ -869,6 +918,51 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     var goMaxMemory by longPref(GO_MAX_MEMORY).withDefault<Long>(-1L)
 
     var blockDnsForUnknownApp by booleanPref("block_dns_for_unknown_app").withDefault<Boolean>(false)
+
+    // Tor settings
+    var torEnabled by booleanPref(TOR_ENABLED).withDefault<Boolean>(false)
+    var torSocksPort by intPref(TOR_SOCKS_PORT).withDefault<Int>(9050)
+    var torDnsPort by intPref(TOR_DNS_PORT).withDefault<Int>(5353)
+    var torTransPort by intPref(TOR_TRANS_PORT).withDefault<Int>(9040)
+    var torControlPort by intPref(TOR_CONTROL_PORT).withDefault<Int>(9051)
+    var torUseBridges by booleanPref(TOR_USE_BRIDGES).withDefault<Boolean>(false)
+    var torBridgeType by stringPref(TOR_BRIDGE_TYPE).withDefault<String>("NONE")
+    var torCustomBridges by stringPref(TOR_CUSTOM_BRIDGES).withDefault<String>("")
+    var torUseDefaultBridges by booleanPref(TOR_USE_DEFAULT_BRIDGES).withDefault<Boolean>(true)
+    var torFakeSni by stringPref(TOR_FAKE_SNI).withDefault<String>("")
+    var torEnableFakeSni by booleanPref(TOR_ENABLE_FAKE_SNI).withDefault<Boolean>(false)
+    var torDormantClientTimeout by intPref(TOR_DORMANT_CLIENT_TIMEOUT).withDefault<Int>(0)
+    var torMaxCircuitDirtiness by intPref(TOR_MAX_CIRCUIT_DIRTINESS).withDefault<Int>(600)
+    var torCircuitBuildTimeout by intPref(TOR_CIRCUIT_BUILD_TIMEOUT).withDefault<Int>(60)
+    var torLearnCircuitBuildTimeout by booleanPref(TOR_LEARN_CIRCUIT_BUILD_TIMEOUT).withDefault<Boolean>(true)
+    var torUseEntryGuards by booleanPref(TOR_USE_ENTRY_GUARDS).withDefault<Boolean>(true)
+    var torNumEntryGuards by intPref(TOR_NUM_ENTRY_GUARDS).withDefault<Int>(3)
+    var torGuardLifetime by intPref(TOR_GUARD_LIFETIME).withDefault<Int>(0)
+    var torSafeLogging by booleanPref(TOR_SAFE_LOGGING).withDefault<Boolean>(true)
+    var torLogLevel by intPref(TOR_LOG_LEVEL).withDefault<Int>(2) // 2 = NOTICE
+    var torAvoidDiskWrites by booleanPref(TOR_AVOID_DISK_WRITES).withDefault<Boolean>(true)
+    var torDisableNetwork by booleanPref(TOR_DISABLE_NETWORK).withDefault<Boolean>(false)
+    var torClientOnly by booleanPref(TOR_CLIENT_ONLY).withDefault<Boolean>(true)
+    var torSchedulersVanilla by booleanPref(TOR_SCHEDULERS_VANILLA).withDefault<Boolean>(true)
+    var torIpv6Enabled by booleanPref(TOR_IPV6_ENABLED).withDefault<Boolean>(true)
+    var torPreferIpv6 by booleanPref(TOR_PREFER_IPV6).withDefault<Boolean>(false)
+    var torExitNodes by stringPref(TOR_EXIT_NODES).withDefault<String>("")
+    var torExcludeNodes by stringPref(TOR_EXCLUDE_NODES).withDefault<String>("")
+    var torStrictNodes by booleanPref(TOR_STRICT_NODES).withDefault<Boolean>(false)
+    var torAllowSingleHop by booleanPref(TOR_ALLOW_SINGLE_HOP).withDefault<Boolean>(false)
+    var torAllowNonExit by booleanPref(TOR_ALLOW_NON_EXIT).withDefault<Boolean>(true)
+    var torEnforceDistinctSubnets by booleanPref(TOR_ENFORCE_DISTINCT_SUBNETS).withDefault<Boolean>(true)
+    var torNewCircuitPeriod by intPref(TOR_NEW_CIRCUIT_PERIOD).withDefault<Int>(30)
+    var torMaxClientCircuits by intPref(TOR_MAX_CLIENT_CIRCUITS).withDefault<Int>(32)
+    var torPathsNeeded by stringPref(TOR_PATHS_NEEDED).withDefault<String>("0.6")
+    var torDisableAllSwap by booleanPref(TOR_DISABLE_ALL_SWAP).withDefault<Boolean>(true)
+    var torHardwareAccel by booleanPref(TOR_HARDWARE_ACCEL).withDefault<Boolean>(false)
+    var torObfsproxyPath by stringPref(TOR_OBFSPROXY_PATH).withDefault<String>("/system/bin/obfs4proxy")
+    var torWebtunnelPath by stringPref(TOR_WEBTUNNEL_PATH).withDefault<String>("/system/bin/webtunnel")
+    var torSnowflakePath by stringPref(TOR_SNOWFLAKE_PATH).withDefault<String>("/system/bin/snowflake-client")
+    var torMeekPath by stringPref(TOR_MEEK_PATH).withDefault<String>("/system/bin/meek-client")
+    var torConjurePath by stringPref(TOR_CONJURE_PATH).withDefault<String>("/system/bin/conjure-client")
+    var torFakeSniHosts by stringPref(TOR_FAKE_SNI_HOSTS).withDefault<String>("")
 
     var showRethinkBlockNotification by booleanPref("show_rethink_block_notification").withDefault<Boolean>(true)
 

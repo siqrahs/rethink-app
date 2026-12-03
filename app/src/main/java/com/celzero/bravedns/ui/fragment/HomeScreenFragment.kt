@@ -95,6 +95,8 @@ import com.celzero.bravedns.service.ProxyManager
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.service.WireguardManager.WG_UPTIME_THRESHOLD
+import com.celzero.bravedns.tor.TorManager
+import com.celzero.bravedns.tor.TorProcessManager
 import com.celzero.bravedns.ui.activity.AlertsActivity
 import com.celzero.bravedns.ui.activity.AppInfoActivity
 import com.celzero.bravedns.ui.activity.AppListActivity
@@ -171,6 +173,7 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
     private val activityAggregator by inject<LogActivityAggregator>()
     private val connectionTrackerRepository by inject<ConnectionTrackerRepository>()
     private val dnsLogRepository by inject<DnsLogRepository>()
+    private val torManager by inject<TorManager>()
 
     private var isVpnActivated: Boolean = false
 
@@ -976,10 +979,23 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
         if (resId != -1) {
             startProxyStatePolling(resId)
         } else if (view != null && isAdded) {
-            if (RpnProxyManager.hasValidSubscription()) {
-                startProxyStatePolling(R.string.rpn_title)
-            } else {
-                showProxyInactive()
+            val proxyProvider = AppConfig.ProxyProvider.getProxyProvider(persistentState.proxyProvider)
+            when (proxyProvider) {
+                AppConfig.ProxyProvider.RPN -> {
+                    if (RpnProxyManager.hasValidSubscription()) {
+                        startProxyStatePolling(R.string.rpn_title)
+                    } else {
+                        showProxyInactive()
+                    }
+                }
+                AppConfig.ProxyProvider.TOR -> {
+                    if (persistentState.torEnabled) {
+                        startProxyStatePolling(R.string.tor)
+                    } else {
+                        showProxyInactive()
+                    }
+                }
+                else -> showProxyInactive()
             }
         }
     }
@@ -1114,9 +1130,10 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
         // get proxy type from app config
         val proxyType = AppConfig.ProxyType.of(appConfig.getProxyType())
 
-        // custom socks5 can run alongside wireguard / rpn, so it is counted with them
+        // custom socks5 can run alongside wireguard / rpn / tor, so it is counted with them
         val isSocks5 = appConfig.isCustomSocks5Enabled()
-        if (proxyType.isProxyTypeWireguard() || RpnProxyManager.isRpnActive() || isSocks5) {
+        val isTor = appConfig.isTorProxyEnabled() && persistentState.torEnabled
+        if (proxyType.isProxyTypeWireguard() || RpnProxyManager.isRpnActive() || isSocks5 || isTor) {
             withContext(Dispatchers.IO) {
                 if (view == null || !isAdded) return@withContext
 
@@ -1168,8 +1185,22 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
                     idle = triple.third
                     Logger.v(LOG_TAG_UI, "$TAG socks5 proxy status: act: $active, fail: $failing, idle: $idle")
                 }
+                if (isTor) {
+                    val triple = getProxyStatus(ProxyManager.ID_TOR_BASE, now, active, failing, idle)
+                    active = triple.first
+                    failing = triple.second
+                    idle = triple.third
+                    Logger.v(LOG_TAG_UI, "$TAG tor proxy status: act: $active, fail: $failing, idle: $idle")
+                }
 
                 val isBoth = proxies.isNotEmpty() && rpnProxies.isNotEmpty()
+                // headline lists every kind of proxy that is on, e.g. "WireGuard / SOCKS5"
+                val headlines = buildList {
+                    if (rpnProxies.isNotEmpty()) add(getString(R.string.rpn_title))
+                    if (proxies.isNotEmpty()) add(getString(R.string.lbl_wireguard))
+                    if (isSocks5) add(getString(R.string.lbl_socks5))
+                    if (isTor) add(getString(R.string.tor))
+                }
                 // headline lists every kind of proxy that is on, e.g. "WireGuard / SOCKS5"
                 val headlines = buildList {
                     if (rpnProxies.isNotEmpty()) add(getString(R.string.rpn_title))
@@ -1200,7 +1231,14 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
                         Logger.w(LOG_TAG_UI, "$TAG proxy status empty but proxies exist, health row shows no state")
                     }
 
-                    if (isSocks5 && headlines.size > 1) {
+                    val hasTor = isTor
+                    val isRpnOrTor = rpnProxies.isNotEmpty() || hasTor
+                    if (hasTor && headlines.size > 1) {
+                        b.fhsCardOtherProxyCount.isSelected = true
+                        b.fhsCardOtherProxyCount.setTextAnimated(headlines.joinToString(" / "))
+                    } else if (hasTor) {
+                        b.fhsCardOtherProxyCount.setTextAnimated(getString(R.string.tor))
+                    } else if (isSocks5 && headlines.size > 1) {
                         b.fhsCardOtherProxyCount.isSelected = true
                         b.fhsCardOtherProxyCount.setTextAnimated(headlines.joinToString(" / "))
                     } else if (isSocks5) {
@@ -1221,21 +1259,27 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
             // For non-WireGuard proxies, show active if any proxy is enabled
             if (view == null || !isAdded) return
 
-            if (appConfig.isProxyEnabled() || RpnProxyManager.isRpnActive()) {
+            val isTorEnabled = appConfig.isTorProxyEnabled() && persistentState.torEnabled
+            if (appConfig.isProxyEnabled() || RpnProxyManager.isRpnActive() || isTorEnabled) {
                 showProxyActiveIndicator()
             } else if (RpnProxyManager.hasValidSubscription()) {
                 // RPN purchased but not routing: render the RPN "Stopped"
                 // state instead of collapsing the card to "proxy inactive"
                 showRpnStopped()
                 return
+            } else if (isTorEnabled) {
+                // Tor enabled but not running yet
+                showProxyActiveIndicator()
             } else {
                 showProxyInactive()
                 return
             }
             showProxyCardHeader()
             val headline =
-                if (RpnProxyManager.isRpnActive() && !appConfig.isProxyEnabled()) {
+                if (RpnProxyManager.isRpnActive() && !appConfig.isProxyEnabled() && !isTorEnabled) {
                     getString(R.string.rpn_title)
+                } else if (isTorEnabled) {
+                    getString(R.string.tor)
                 } else {
                     getString(resId)
                 }

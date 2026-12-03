@@ -36,4 +36,24 @@
     <action
         android:id="@+id/action_switch_to_homeScreenFragment"
         app:destination="@id/homeScreenFragment" />
+    <fragment
+        android:id="@+id/torStatusFragment"
+        android:name="com.celzero.bravedns.ui.fragment.TorStatusFragment"
+        android:label="TorStatusFragment" />
+    <fragment
+        android:id="@+id/torSettingsFragment"
+        android:name="com.celzero.bravedns.ui.fragment.TorSettingsFragment"
+        android:label="TorSettingsFragment">
+        <action
+            android:id="@+id/action_torStatusFragment_to_torSettingsFragment"
+            app:destination="@id/torSettingsFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/torLogsFragment"
+        android:name="com.celzero.bravedns.ui.fragment.TorLogsFragment"
+        android:label="TorLogsFragment">
+        <action
+            android:id="@+id/action_torStatusFragment_to_torLogsFragment"
+            app:destination="@id/torLogsFragment" />
+    </fragment>
 </navigation>

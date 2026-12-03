@@ -64,6 +64,7 @@
     <string name="import_rules_error_unreadable" translatable="false">Could not read the selected file.</string>
     <string name="import_rules_error_empty" translatable="false">No valid entries found in the selected file.</string>
     <string name="lbl_wireguard" translatable="true">WireGuard</string>
+    <string name="tor" translatable="true">Tor</string>
     <string name="lbl_public_key" translatable="true">Public Key</string>
     <string name="lbl_addresses" translatable="true">Addresses</string>
     <string name="lbl_dns_servers" translatable="true">DNS Servers</string>
@@ -3162,4 +3163,52 @@
     <string name="tv_rpn_stats_empty_fmt" translatable="true">No connections have gone through selected servers in the last %1$dh.</string>
     <string name="tv_rpn_stats_logs_subtitle" translatable="true">Inspect individual RPN-routed connections.</string>
     <string name="tv_rpn_stats_window_fmt" translatable="true">%1$dh</string>
+
+    <!-- Tor Integration -->
+    <string name="tor" translatable="true">Tor</string>
+    <string name="tor_status_title" translatable="true">Tor Network</string>
+    <string name="tor_status_subtitle" translatable="true">Anonymous routing via Tor</string>
+    <string name="tor_connection_status" translatable="true">Connection status</string>
+    <string name="tor_disconnected" translatable="true">Disconnected</string>
+    <string name="tor_connecting" translatable="true">Connecting…</string>
+    <string name="tor_connected" translatable="true">Connected</string>
+    <string name="tor_current_circuit" translatable="true">Current circuit:</string>
+    <string name="tor_circuit_loading" translatable="true">Loading circuit…</string>
+    <string name="tor_new_circuit" translatable="true">New circuit</string>
+    <string name="tor_bridge" translatable="true">Bridge</string>
+    <string name="tor_bridge_type" translatable="true">Bridge type: %1$s</string>
+    <string name="tor_settings" translatable="true">Tor settings</string>
+    <string name="tor_logs" translatable="true">Tor logs</string>
+    <string name="tor_enabled" translatable="true">Tor enabled</string>
+    <string name="tor_disabled" translatable="true">Tor disabled</string>
+    <string name="tor_starting" translatable="true">Starting Tor…</string>
+    <string name="tor_stopping" translatable="true">Stopping Tor…</string>
+    <string name="tor_bootstrap_progress" translatable="true">Bootstrapping: %1$d%%</string>
+    <string name="tor_error" translatable="true">Error: %1$s</string>
+
+    <!-- Tor Settings -->
+    <string name="tor_bridge_configuration" translatable="true">Bridge Configuration</string>
+    <string name="tor_bridge_configuration_desc" translatable="true">Configure bridges to bypass censorship</string>
+    <string name="tor_use_bridges" translatable="true">Use Bridges</string>
+    <string name="tor_use_bridges_desc" translatable="true">Enable bridges to circumvent network censorship</string>
+    <string name="tor_bridge_type" translatable="true">Bridge Type</string>
+    <string name="tor_custom_bridges" translatable="true">Custom Bridges</string>
+    <string name="tor_custom_bridges_hint" translatable="true">Enter bridge lines (one per line)</string>
+    <string name="tor_custom_bridges_help" translatable="true">Get bridges from bridges.torproject.org or use custom ones</string>
+    <string name="tor_use_default_bridges" translatable="true">Use Default Bridges</string>
+    <string name="tor_use_default_bridges_desc" translatable="true">Use built-in default bridges for selected type</string>
+    <string name="tor_enable_fake_sni" translatable="true">Fake SNI</string>
+    <string name="tor_enable_fake_sni_desc" translatable="true">Spoof Server Name Indication for vanilla bridges</string>
+    <string name="tor_fake_sni_hosts" translatable="true">Fake SNI Hosts (comma-separated)</string>
+    <string name="tor_advanced_settings" translatable="true">Advanced Settings</string>
+    <string name="tor_advanced_settings_desc" translatable="true">Configure Tor ports and advanced options</string>
+    <string name="tor_socks_port" translatable="true">SOCKS Port</string>
+    <string name="tor_dns_port" translatable="true">DNS Port</string>
+    <string name="tor_trans_port" translatable="true">TransPort</string>
+    <string name="tor_control_port" translatable="true">Control Port</string>
+    <string name="tor_save_settings" translatable="true">Save Settings</string>
+
+    <!-- Tor Logs -->
+    <string name="tor_logs_title" translatable="true">Tor Logs</string>
+    <string name="tor_logs_placeholder" translatable="true">Tor logs will appear here when Tor is running.</string>
 </resources>
