@@ -705,14 +705,14 @@ tasks.register("extractTorLibraries", Copy::class) {
     description = "Extracts Tor native libraries and assets from tor-android AAR"
     group = "build"
 
-    // Find the tor-android AAR in the runtime classpath (available at execution time)
-    val torAar = configurations["runtimeClasspath"]
-        .files
-        .find { it.name.startsWith("tor-android-") && it.extension == "aar" }
-
     doFirst {
+        // Find the tor-android AAR in the compile classpath (available at execution time)
+        val torAar = configurations["compileClasspath"]
+            .files
+            .find { it.name.startsWith("tor-android-") && it.extension == "aar" }
+
         if (torAar == null) {
-            logger.warn("tor-android AAR not found in runtime classpath, skipping extraction")
+            logger.warn("tor-android AAR not found in compile classpath, skipping extraction")
             return@doFirst
         }
 
