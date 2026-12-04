@@ -1,7 +1,7 @@
 [versions]
-android-compileSdk = "37"
+android-compileSdk = "37.2"
 android-minSdk = "23"
-android-targetSdk = "37"
+android-targetSdk = "37.2"
 agp = "9.4.0"
 kotlin = "2.4.10"
 googleServices = "4.4.4"
