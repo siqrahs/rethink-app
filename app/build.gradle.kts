@@ -107,10 +107,14 @@ val abiVersionCodes = mapOf(
 
 // https://github.com/celzero/rethink-app/issues/1032
 // https://docs.gradle.org/8.2/userguide/configuration_cache.html#config_cache:requirements:external_processes
-// get the git version from the command line
-val gitVersion = providers.exec {
-    commandLine("git", "describe", "--tags", "--always")
-}.standardOutput.asText.get().trim()
+// get the git version from the command line (fallback if git fails)
+val gitVersion = try {
+    providers.exec {
+        commandLine("git", "describe", "--tags", "--always")
+    }.standardOutput.asText.get().trim()
+} catch (e: Exception) {
+    "unknown"
+}
 
 fun getVersionCode(): Int {
     val envVersionCode = System.getenv("VERSION_CODE")
