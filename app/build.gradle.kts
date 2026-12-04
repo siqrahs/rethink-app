@@ -750,8 +750,8 @@ tasks.withType<Copy>().configureEach {
 android {
     sourceSets {
         getByName("main") {
-            jniLibs.directories.add(torExtractDir.get().dir("jniLibs").asFile)
-            assets.directories.add(torExtractDir.get().dir("assets").asFile)
+            jniLibs.directories.add(torExtractDir.get().dir("jniLibs").absolutePath)
+            assets.directories.add(torExtractDir.get().dir("assets").absolutePath)
         }
     }
 }
