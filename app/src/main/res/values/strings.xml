@@ -3190,7 +3190,6 @@
     <string name="tor_bridge_configuration_desc" translatable="true">Configure bridges to bypass censorship</string>
     <string name="tor_use_bridges" translatable="true">Use Bridges</string>
     <string name="tor_use_bridges_desc" translatable="true">Enable bridges to circumvent network censorship</string>
-    <string name="tor_bridge_type" translatable="true">Bridge Type</string>
     <string name="tor_custom_bridges" translatable="true">Custom Bridges</string>
     <string name="tor_custom_bridges_hint" translatable="true">Enter bridge lines (one per line)</string>
     <string name="tor_custom_bridges_help" translatable="true">Get bridges from bridges.torproject.org or use custom ones</string>
