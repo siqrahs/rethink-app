@@ -739,8 +739,10 @@ tasks.register("extractTorLibraries", Copy::class) {
 
 // Ensure extraction runs before native libraries are merged into APK
 // This works for all variants (debug, release, fdroid, etc.)
-tasks.withType<com.android.build.gradle.tasks.MergeJniLibFolders>().configureEach {
-    dependsOn("extractTorLibraries")
+tasks.configureEach {
+    if (this is com.android.build.gradle.tasks.MergeJniLibFolders) {
+        dependsOn("extractTorLibraries")
+    }
 }
 
 // Add extracted jniLibs as a source directory
