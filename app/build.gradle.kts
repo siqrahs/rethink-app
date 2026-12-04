@@ -722,19 +722,19 @@ tasks.register("extractTorLibraries", Copy::class) {
         abis.forEach { abi ->
             from(tempDir.path + "/jni/$abi")
                 .include("*.so")
-                .into(torExtractDir.dir("jniLibs/$abi"))
+                .into(torExtractDir.get().dir("jniLibs/$abi").asFile)
         }
 
         // Copy assets (geoip, geoip6)
         from(tempDir.path + "/assets")
             .include("geoip", "geoip6")
-            .into(torExtractDir.dir("assets/tor"))
+            .into(torExtractDir.get().dir("assets/tor").asFile)
 
         // Clean up temp directory
         tempDir.deleteRecursively()
-        logger.lifecycle("Tor libraries extracted to ${torExtractDir.get().absolutePath}")
-        logger.lifecycle("  jniLibs: ${torExtractDir.dir("jniLibs").absolutePath}")
-        logger.lifecycle("  assets: ${torExtractDir.dir("assets").absolutePath}")
+        logger.lifecycle("Tor libraries extracted to ${torExtractDir.get().asFile.absolutePath}")
+        logger.lifecycle("  jniLibs: ${torExtractDir.get().dir("jniLibs").asFile.absolutePath}")
+        logger.lifecycle("  assets: ${torExtractDir.get().dir("assets").asFile.absolutePath}")
     }
 }
 
