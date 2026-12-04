@@ -146,13 +146,13 @@ try {
 
 // ref: developer.android.com/build/jdks#target-compat
 // Make Java 17 toolchain optional to support environments without Java 17 (like AIDE)
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(17))
-        vendor.set(org.gradle.java.toolchain.JavaToolchainVendor.ANY)
-        autoDetectionMode.set(org.gradle.java.toolchain.AutoDetectionMode.USE_SYSTEM_JAVA)
-    }
-}
+// Disable toolchain to use system Java directly
+// java {
+//     toolchain {
+//         languageVersion.set(JavaLanguageVersion.of(17)) // Sesuaikan versi Java
+//     }
+// }
+
 
 val tvKsAlias: String? = System.getenv("TV_RELEASE_KS_ALIAS")
 val tvKsPassphrase: String? = System.getenv("TV_RELEASE_KS_PASSPHRASE")
