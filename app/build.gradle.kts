@@ -691,7 +691,8 @@ dependencies {
 // Extracts libtor.so, geoip, geoip6 from tor-android AAR
 // ============================================================
 
-val torExtractDir = file("$buildDir/tor-extracted")
+val torExtractDir = layout.buildDirectory.dir("tor-extracted")
+val torAarTempDir = layout.buildDirectory.dir("tor-aar-temp")
 
 tasks.register("extractTorLibraries", Copy::class) {
     description = "Extracts Tor native libraries and assets from tor-android AAR"
@@ -709,7 +710,7 @@ tasks.register("extractTorLibraries", Copy::class) {
         }
 
         // Create a temporary directory for extraction
-        val tempDir = file("$buildDir/tor-aar-temp")
+        val tempDir = torAarTempDir.get().asFile
         tempDir.mkdirs()
 
         // Extract the AAR using zip tree
@@ -721,26 +722,26 @@ tasks.register("extractTorLibraries", Copy::class) {
         abis.forEach { abi ->
             from(tempDir.path + "/jni/$abi")
                 .include("*.so")
-                .into("$buildDir/tor-extracted/jniLibs/$abi")
+                .into(torExtractDir.dir("jniLibs/$abi"))
         }
 
         // Copy assets (geoip, geoip6)
         from(tempDir.path + "/assets")
             .include("geoip", "geoip6")
-            .into("$buildDir/tor-extracted/assets/tor")
+            .into(torExtractDir.dir("assets/tor"))
 
         // Clean up temp directory
         tempDir.deleteRecursively()
-        logger.lifecycle("Tor libraries extracted to $torExtractDir")
-        logger.lifecycle("  jniLibs: ${file("$torExtractDir/jniLibs").absolutePath}")
-        logger.lifecycle("  assets: ${file("$torExtractDir/assets").absolutePath}")
+        logger.lifecycle("Tor libraries extracted to ${torExtractDir.get().absolutePath}")
+        logger.lifecycle("  jniLibs: ${torExtractDir.dir("jniLibs").absolutePath}")
+        logger.lifecycle("  assets: ${torExtractDir.dir("assets").absolutePath}")
     }
 }
 
 // Ensure extraction runs before native libraries are merged into APK
 // This works for all variants (debug, release, fdroid, etc.)
-tasks.configureEach {
-    if (this is com.android.build.gradle.tasks.MergeJniLibFolders) {
+tasks.withType<Copy>().configureEach {
+    if (name.contains("merge") && name.contains("JniLibFolders", ignoreCase = true)) {
         dependsOn("extractTorLibraries")
     }
 }
@@ -749,8 +750,8 @@ tasks.configureEach {
 android {
     sourceSets {
         getByName("main") {
-            jniLibs.srcDir("$buildDir/tor-extracted/jniLibs")
-            assets.srcDir("$buildDir/tor-extracted/assets")
+            jniLibs.srcDir(torExtractDir.dir("jniLibs"))
+            assets.srcDir(torExtractDir.dir("assets"))
         }
     }
 }
