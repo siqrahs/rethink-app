@@ -1,7 +1,5 @@
 import com.android.build.api.variant.FilterConfiguration
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-import org.gradle.java.toolchain.AutoDetectionMode
-import org.gradle.java.toolchain.JavaToolchainVendor
 import java.io.FileInputStream
 import java.util.Properties
 import java.lang.reflect.Method
@@ -151,8 +149,8 @@ try {
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(17))
-        vendor.set(JavaToolchainVendor.ANY)
-        autoDetectionMode.set(AutoDetectionMode.USE_SYSTEM_JAVA)
+        vendor.set(org.gradle.java.toolchain.JavaToolchainVendor.ANY)
+        autoDetectionMode.set(org.gradle.java.toolchain.AutoDetectionMode.USE_SYSTEM_JAVA)
     }
 }
 
