@@ -6,6 +6,8 @@ buildscript {
         // https://jfrog.com/blog/into-the-sunset-bintray-jcenter-gocenter-and-chartcenter/
         // jcenter() is no longer getting updates, instead using mavenCentral
         mavenCentral()
+        // Google Maven for Kotlin Compose plugin (avoids Maven Central rate limits)
+        maven { url = uri("https://maven.google.com") }
     }
     dependencies {
         // add firebase plugins - will be conditionally applied in app/build.gradle
@@ -37,6 +39,8 @@ plugins {
 
 allprojects {
     repositories {
+        google()
+        mavenCentral()
         val firestackRepo = project.findProperty("firestackRepo")?.toString() ?: "github"
 
         when (firestackRepo) {
@@ -59,7 +63,7 @@ allprojects {
             }
             else -> {
                 // ossrh: https://central.sonatype.com/artifact/com.celzero/firestack/
-                // no-op; mavenCentral is already included
+                // mavenCentral already included above
             }
         }
     }
