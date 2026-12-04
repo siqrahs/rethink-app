@@ -145,9 +145,12 @@ try {
 }
 
 // ref: developer.android.com/build/jdks#target-compat
+// Make Java 17 toolchain optional to support environments without Java 17 (like AIDE)
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(17))
+        vendor.set(org.gradle.api.JavaToolchainVendor.ANY)
+        autoDetectionMode.set(org.gradle.api.AutoDetectionMode.USE_SYSTEM_JAVA)
     }
 }
 
