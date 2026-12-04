@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VARIANT: assembleFdroidFullDebug
+      GRADLE_OPTS: "-Xmx4g -Dfile.encoding=UTF-8"
     steps:
       - name: 🥏 Checkout
         uses: actions/checkout@v6
@@ -28,16 +29,52 @@ jobs:
       - name: ⚡️ +x gradlew
         run: chmod +x gradlew
 
+      - name: 🎪 Setup fdroid google-services.json (minimal for build)
+        run: |
+          mkdir -p app/src/fdroid
+          cat > app/src/fdroid/google-services.json << 'EOF'
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "fdroid-build",
+              "storage_bucket": "fdroid-build.appspot.com"
+            },
+            "client": [{
+              "client_info": {
+                "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                "android_client_info": {
+                  "package_name": "com.celzero.bravedns"
+                }
+              },
+              "api_key": [{
+                "current_key": "fdroid-build-key"
+              }],
+              "services": {
+                "analytics_service": {
+                  "status": 1
+                },
+                "appinvite_service": {
+                  "status": 1
+                },
+                "ads_service": {
+                  "status": 1
+                }
+              }
+            }]
+          }
+          EOF
+          wc -c app/src/fdroid/google-services.json
+
       - name: 🚂 Assemble
         run: |
           ./gradlew \
             ${VARIANT} \
             --info \
             --stacktrace \
-            --warning-mode all \
-            --no-daemon
+            --warning-mode all
         env:
           VARIANT: ${{ env.VARIANT }}
+          GRADLE_OPTS: "${{ env.GRADLE_OPTS }}"
 
       - name: 🔍 Debug - List APKs
         run: |
