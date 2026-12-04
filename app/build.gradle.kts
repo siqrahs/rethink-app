@@ -643,6 +643,9 @@ dependencies {
         implementation(libs.androidxAnnotationAnnotationExperimental)
     }
 
+    // Tor Android native library (provides libtor.so, geoip, geoip6)
+    implementation("info.guardianproject:tor-android:0.4.9.17")
+
     // for in-app purchases
     "playImplementation"(libs.androidBillingclientBilling)
     "websiteImplementation"(libs.androidBillingclientBilling)
@@ -677,4 +680,70 @@ dependencies {
     "playImplementation"(platform(libs.googleFirebaseFirebaseBom))
     "playImplementation"(libs.googleFirebaseFirebaseCrashlytics)
     "playImplementation"(libs.googleFirebaseFirebaseCrashlyticsNdk)
+}
+
+// ============================================================
+// Tor Android native library extraction task
+// Extracts libtor.so, geoip, geoip6 from tor-android AAR
+// ============================================================
+
+val torExtractDir = file("$buildDir/tor-extracted")
+
+tasks.register("extractTorLibraries", Copy::class) {
+    description = "Extracts Tor native libraries and assets from tor-android AAR"
+    group = "build"
+
+    // Find the tor-android AAR in the compile classpath
+    val torAar = configurations["compileClasspath"]
+        .files
+        .find { it.name.startsWith("tor-android-") && it.extension == "aar" }
+
+    if (torAar == null) {
+        logger.warn("tor-android AAR not found in compile classpath, skipping extraction")
+        return
+    }
+
+    // Create a temporary directory for extraction
+    val tempDir = file("$buildDir/tor-aar-temp")
+    tempDir.mkdirs()
+
+    // Extract the AAR using zip tree
+    from(zipTree(torAar))
+    into(tempDir)
+
+    // Copy native libraries to jniLibs
+    val abis = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+    abis.forEach { abi ->
+        from(tempDir.path + "/jni/$abi")
+            .include("*.so")
+            .into("$buildDir/tor-extracted/jniLibs/$abi")
+    }
+
+    // Copy assets (geoip, geoip6)
+    from(tempDir.path + "/assets")
+        .include("geoip", "geoip6")
+        .into("$buildDir/tor-extracted/assets/tor")
+
+    doLast {
+        // Clean up temp directory
+        tempDir.deleteRecursively()
+        logger.lifecycle("Tor libraries extracted to $torExtractDir")
+        logger.lifecycle("  jniLibs: ${file("$torExtractDir/jniLibs").absolutePath}")
+        logger.lifecycle("  assets: ${file("$torExtractDir/assets").absolutePath}")
+    }
+}
+
+// Copy extracted files to source sets so they're included in the APK
+tasks.named("preBuild") {
+    dependsOn("extractTorLibraries")
+}
+
+// Add extracted jniLibs as a source directory
+android {
+    sourceSets {
+        getByName("main") {
+            jniLibs.srcDir("$buildDir/tor-extracted/jniLibs")
+            assets.srcDir("$buildDir/tor-extracted/assets")
+        }
+    }
 }

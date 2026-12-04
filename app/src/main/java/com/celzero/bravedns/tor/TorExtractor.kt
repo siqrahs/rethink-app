@@ -1,17 +1,13 @@
 package com.celzero.bravedns.tor
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import com.celzero.bravedns.util.Logger
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.util.zip.ZipInputStream
 
 class TorExtractor(private val context: Context) {
-
-    private val torAssetName = "tor.zip"
-    private val geoipAssetName = "geoip"
-    private val geoip6AssetName = "geoip6"
 
     interface ExtractCallback {
         fun onProgress(progress: Int, message: String)
@@ -22,24 +18,24 @@ class TorExtractor(private val context: Context) {
     fun extractTor(dataDir: File, callback: ExtractCallback) {
         Thread {
             try {
-                callback.onProgress(10, "Starting Tor extraction...")
+                callback.onProgress(10, "Starting Tor setup...")
 
                 val torDir = File(dataDir, "tor")
                 torDir.mkdirs()
 
-                callback.onProgress(20, "Extracting Tor binary...")
-                extractZipAsset(torAssetName, torDir)
+                callback.onProgress(30, "Copying Tor binary...")
+                copyTorBinary(torDir)
 
-                callback.onProgress(60, "Extracting GeoIP files...")
-                extractGeoipFiles(torDir)
+                callback.onProgress(60, "Copying GeoIP files...")
+                copyGeoipFiles(torDir)
 
                 callback.onProgress(90, "Setting permissions...")
                 setExecutablePermissions(torDir)
 
-                callback.onProgress(100, "Extraction complete")
+                callback.onProgress(100, "Setup complete")
                 callback.onSuccess(torDir.absolutePath)
             } catch (e: Exception) {
-                Logger.loge("Tor extraction failed", e)
+                Logger.loge("Tor setup failed", e)
                 callback.onError(e.message ?: "Unknown error")
             }
         }.start()
@@ -50,58 +46,64 @@ class TorExtractor(private val context: Context) {
             val torDir = File(dataDir, "tor")
             torDir.mkdirs()
 
-            extractZipAsset(torAssetName, torDir)
-            extractGeoipFiles(torDir)
+            copyTorBinary(torDir)
+            copyGeoipFiles(torDir)
             setExecutablePermissions(torDir)
 
-            Logger.logi("Tor extracted to ${torDir.absolutePath}")
+            Logger.logi("Tor setup completed at ${torDir.absolutePath}")
             return true
         } catch (e: Exception) {
-            Logger.loge("Tor extraction failed", e)
+            Logger.loge("Tor setup failed", e)
             return false
         }
     }
 
-    private fun extractZipAsset(assetName: String, outputDir: File) {
-        context.assets.open(assetName).use { inputStream ->
-            ZipInputStream(inputStream).use { zipInputStream ->
-                var entry = zipInputStream.nextEntry
-                while (entry != null) {
-                    val fileName = entry.name
-                    val outputFile = File(outputDir, fileName)
-
-                    if (entry.isDirectory) {
-                        outputFile.mkdirs()
-                    } else {
-                        outputFile.parentFile?.mkdirs()
-                        FileOutputStream(outputFile).use { outputStream ->
-                            copyStream(zipInputStream, outputStream)
-                        }
-                    }
-                    entry = zipInputStream.nextEntry
-                }
-            }
+    private fun copyTorBinary(torDir: File) {
+        val torBinary = File(torDir, "tor")
+        if (torBinary.exists()) {
+            Logger.logi("Tor binary already exists at ${torBinary.absolutePath}")
+            return
         }
+
+        // The libtor.so is packaged in the APK's lib directory
+        // We need to copy it from the native library directory
+        val nativeLibDir = context.applicationInfo.nativeLibraryDir
+        val sourceLib = File(nativeLibDir, "libtor.so")
+
+        if (!sourceLib.exists()) {
+            // Fallback: try to find it in the extracted build directory
+            val buildLib = File("/data/data/${context.packageName}/lib/libtor.so")
+            if (buildLib.exists()) {
+                copyFile(buildLib, torBinary)
+                return
+            }
+            throw IllegalStateException("libtor.so not found in native library directory: $nativeLibDir")
+        }
+
+        copyFile(sourceLib, torBinary)
+        Logger.logi("Copied Tor binary from ${sourceLib.absolutePath} to ${torBinary.absolutePath}")
     }
 
-    private fun extractGeoipFiles(torDir: File) {
+    private fun copyGeoipFiles(torDir: File) {
         val geoipFile = File(torDir, "geoip")
         val geoip6File = File(torDir, "geoip6")
 
         if (!geoipFile.exists()) {
-            context.assets.open(geoipAssetName).use { inputStream ->
+            context.assets.open("tor/geoip").use { inputStream ->
                 FileOutputStream(geoipFile).use { outputStream ->
                     copyStream(inputStream, outputStream)
                 }
             }
+            Logger.logi("Copied geoip to ${geoipFile.absolutePath}")
         }
 
         if (!geoip6File.exists()) {
-            context.assets.open(geoip6AssetName).use { inputStream ->
+            context.assets.open("tor/geoip6").use { inputStream ->
                 FileOutputStream(geoip6File).use { outputStream ->
                     copyStream(inputStream, outputStream)
                 }
             }
+            Logger.logi("Copied geoip6 to ${geoip6File.absolutePath}")
         }
     }
 
@@ -112,20 +114,24 @@ class TorExtractor(private val context: Context) {
             Logger.logi("Set executable permission on ${torBinary.absolutePath}")
         }
 
-        val obfs4proxy = File(torDir, "obfs4proxy")
-        if (obfs4proxy.exists()) {
-            obfs4proxy.setExecutable(true, false)
+        // Pluggable transports - these may be in separate AARs or need separate handling
+        // For now, we'll check if they exist in the native library directory
+        val nativeLibDir = context.applicationInfo.nativeLibraryDir
+        val transports = listOf("obfs4proxy", "webtunnel", "snowflake-client", "meek-client", "conjure-client")
+        transports.forEach { transport ->
+            val transportLib = File(nativeLibDir, "lib$transport.so")
+            if (transportLib.exists()) {
+                val target = File(torDir, transport)
+                copyFile(transportLib, target)
+                target.setExecutable(true, false)
+                Logger.logi("Copied and set executable: $transport")
+            }
         }
+    }
 
-        val webtunnel = File(torDir, "webtunnel")
-        if (webtunnel.exists()) {
-            webtunnel.setExecutable(true, false)
-        }
-
-        val snowflake = File(torDir, "snowflake-client")
-        if (snowflake.exists()) {
-            snowflake.setExecutable(true, false)
-        }
+    private fun copyFile(source: File, target: File) {
+        target.parentFile?.mkdirs()
+        source.copyTo(target)
     }
 
     private fun copyStream(input: InputStream, output: FileOutputStream) {
