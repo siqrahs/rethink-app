@@ -713,7 +713,7 @@ tasks.register("extractTorLibraries", Copy::class) {
         tempDir.mkdirs()
 
         // Extract the AAR using zip tree
-        from(zipTree(torAar!))
+        from(zipTree(torAar!!))
             .into(tempDir)
 
         // Copy native libraries to jniLibs
