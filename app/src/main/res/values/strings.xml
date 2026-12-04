@@ -3165,7 +3165,6 @@
     <string name="tv_rpn_stats_window_fmt" translatable="true">%1$dh</string>
 
     <!-- Tor Integration -->
-    <string name="tor" translatable="true">Tor</string>
     <string name="tor_status_title" translatable="true">Tor Network</string>
     <string name="tor_status_subtitle" translatable="true">Anonymous routing via Tor</string>
     <string name="tor_connection_status" translatable="true">Connection status</string>
