@@ -124,6 +124,12 @@ object TorManager : KoinComponent, LifecycleObserver {
     }
 
     fun start(): Boolean {
+        // Ensure initialization happened
+        if (!isInitialized) {
+            Logger.i(LOG_TAG_VPN, "TorManager not initialized, initializing now")
+            initialize()
+        }
+
         if (!persistentState.torEnabled) {
             Logger.i(LOG_TAG_VPN, "Tor is disabled in settings")
             return false

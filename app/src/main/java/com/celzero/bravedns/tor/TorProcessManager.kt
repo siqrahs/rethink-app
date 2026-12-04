@@ -71,6 +71,16 @@ class TorProcessManager(
                 throw IllegalStateException("Tor config file not found: ${configFile.absolutePath}")
             }
 
+            // Verify Tor binary is executable
+            val torBinary = File(torBinaryPath)
+            if (!torBinary.canExecute()) {
+                Logger.logw("Tor binary not executable, attempting to set executable bit")
+                torBinary.setExecutable(true, false)
+                if (!torBinary.canExecute()) {
+                    throw IllegalStateException("Tor binary cannot be executed (SELinux may be blocking)")
+                }
+            }
+
             val command = buildTorCommand()
             Logger.logi("Starting Tor with command: $command")
 
@@ -140,6 +150,17 @@ class TorProcessManager(
     }
 
     private fun getPid(process: Process): Int {
+        // First try to read from PID file (Tor writes this when PidFile is set in torrc)
+        val pidFile = File(dataDir, "tor.pid")
+        if (pidFile.exists()) {
+            try {
+                val pidText = pidFile.readText().trim()
+                return pidText.toIntOrNull() ?: -1
+            } catch (e: Exception) {
+                Logger.logw("Failed to read PID file: ${e.message}")
+            }
+        }
+        // Fallback: reflection (unreliable on Android)
         try {
             val field = process.javaClass.getDeclaredField("pid")
             field.isAccessible = true

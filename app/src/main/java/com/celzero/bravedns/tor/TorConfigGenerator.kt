@@ -24,11 +24,13 @@ class TorConfigGenerator(private val context: Context) {
         builder.appendLine("DNSPort ${config.dnsPort}")
         builder.appendLine("TransPort ${config.transPort}")
         builder.appendLine("ControlPort ${config.controlPort}")
+        builder.appendLine("CookieAuthentication 1")
         builder.appendLine("")
 
         builder.appendLine("## Data directory")
         if (config.dataDir.isNotBlank()) {
             builder.appendLine("DataDirectory ${config.dataDir}")
+            builder.appendLine("PidFile ${config.dataDir}/tor.pid")
         }
         builder.appendLine("")
 

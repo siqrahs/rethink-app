@@ -646,6 +646,10 @@ dependencies {
     // Tor Android native library (provides libtor.so, geoip, geoip6)
     implementation("info.guardianproject:tor-android:0.4.9.17")
 
+    // Pluggable transports (obfs4proxy, snowflake) - from Briar project
+    implementation("org.briarproject:obfs4proxy-android:0.0.12-release")
+    implementation("org.briarproject:snowflake-android:2.9.1")
+
     // for in-app purchases
     "playImplementation"(libs.androidBillingclientBilling)
     "websiteImplementation"(libs.androidBillingclientBilling)
@@ -693,38 +697,38 @@ tasks.register("extractTorLibraries", Copy::class) {
     description = "Extracts Tor native libraries and assets from tor-android AAR"
     group = "build"
 
-    // Find the tor-android AAR in the compile classpath
-    val torAar = configurations["compileClasspath"]
+    // Find the tor-android AAR in the runtime classpath (available at execution time)
+    val torAar = configurations["runtimeClasspath"]
         .files
         .find { it.name.startsWith("tor-android-") && it.extension == "aar" }
 
-    if (torAar == null) {
-        logger.warn("tor-android AAR not found in compile classpath, skipping extraction")
-        return
-    }
+    doFirst {
+        if (torAar == null) {
+            logger.warn("tor-android AAR not found in runtime classpath, skipping extraction")
+            return@doFirst
+        }
 
-    // Create a temporary directory for extraction
-    val tempDir = file("$buildDir/tor-aar-temp")
-    tempDir.mkdirs()
+        // Create a temporary directory for extraction
+        val tempDir = file("$buildDir/tor-aar-temp")
+        tempDir.mkdirs()
 
-    // Extract the AAR using zip tree
-    from(zipTree(torAar))
-    into(tempDir)
+        // Extract the AAR using zip tree
+        from(zipTree(torAar!))
+            .into(tempDir)
 
-    // Copy native libraries to jniLibs
-    val abis = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
-    abis.forEach { abi ->
-        from(tempDir.path + "/jni/$abi")
-            .include("*.so")
-            .into("$buildDir/tor-extracted/jniLibs/$abi")
-    }
+        // Copy native libraries to jniLibs
+        val abis = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+        abis.forEach { abi ->
+            from(tempDir.path + "/jni/$abi")
+                .include("*.so")
+                .into("$buildDir/tor-extracted/jniLibs/$abi")
+        }
 
-    // Copy assets (geoip, geoip6)
-    from(tempDir.path + "/assets")
-        .include("geoip", "geoip6")
-        .into("$buildDir/tor-extracted/assets/tor")
+        // Copy assets (geoip, geoip6)
+        from(tempDir.path + "/assets")
+            .include("geoip", "geoip6")
+            .into("$buildDir/tor-extracted/assets/tor")
 
-    doLast {
         // Clean up temp directory
         tempDir.deleteRecursively()
         logger.lifecycle("Tor libraries extracted to $torExtractDir")
@@ -733,8 +737,9 @@ tasks.register("extractTorLibraries", Copy::class) {
     }
 }
 
-// Copy extracted files to source sets so they're included in the APK
-tasks.named("preBuild") {
+// Ensure extraction runs before native libraries are merged into APK
+// This works for all variants (debug, release, fdroid, etc.)
+tasks.withType<com.android.build.gradle.tasks.MergeJniLibFolders>().configureEach {
     dependsOn("extractTorLibraries")
 }
 
