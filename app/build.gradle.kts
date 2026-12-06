@@ -753,8 +753,16 @@ tasks.withType<Copy>().configureEach {
     }
 }
 
-// Disable AAR metadata check globally via gradle.properties (android.enableAarMetadataCheck=false)
-// tor-android metadata has incorrect compileSdk requirement (37.2 as string)
+// Disable AAR metadata check - tor-android metadata has incorrect compileSdk requirement (37.2 as string)
+tasks.named("checkFdroidFullDebugAarMetadata").configure {
+    enabled = false
+}
+tasks.named("checkFdroidFullReleaseAarMetadata").configure {
+    enabled = false
+}
+tasks.named("checkFdroidFullAlphaAarMetadata").configure {
+    enabled = false
+}
 
 // Add extracted jniLibs as a source directory
 android {
