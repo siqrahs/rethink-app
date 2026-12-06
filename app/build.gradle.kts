@@ -651,7 +651,7 @@ dependencies {
     }
 
     // Tor Android native library (provides libtor.so, geoip, geoip6)
-    implementation("info.guardianproject:tor-android:0.4.9.17")
+    implementation("info.guardianproject:tor-android:0.4.9.18.1")
 
     // Pluggable transports (obfs4proxy, snowflake) - from Briar project
     implementation("org.briarproject:obfs4proxy-android:0.0.12-release")
@@ -754,8 +754,10 @@ tasks.withType<Copy>().configureEach {
 }
 
 // Disable AAR metadata check for fdroid builds - tor-android metadata has incorrect compileSdk requirement
-android {
-    checkAarMetadata = false
+tasks.withType<com.android.build.gradle.internal.tasks.CheckAarMetadataWorkAction>.configureEach {
+    if (name.contains("fdroid", ignoreCase = true)) {
+        enabled = false
+    }
 }
 
 // Add extracted jniLibs as a source directory
