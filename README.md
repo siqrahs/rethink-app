@@ -1,4 +1,4 @@
-## Rethink DNS + Firewall + VPN for Android — **MAINTENANCE MODE / ON HOLD**
+## Rethink DNS + Firewall + VPN tor Android — **MAINTENANCE MODE / ON HOLD**
 
 > **⚠️ NOTICE: This project is currently in maintenance mode / on hold indefinitely.**
 > 
