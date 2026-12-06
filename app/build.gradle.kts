@@ -753,6 +753,13 @@ tasks.withType<Copy>().configureEach {
     }
 }
 
+// Disable AAR metadata check for fdroid builds - tor-android metadata has incorrect compileSdk requirement
+tasks.withType<com.android.build.gradle.internal.tasks.CheckAarMetadataWorkAction>.configureEach {
+    if (name.contains("fdroid", ignoreCase = true)) {
+        enabled = false
+    }
+}
+
 // Add extracted jniLibs as a source directory
 android {
     sourceSets {
