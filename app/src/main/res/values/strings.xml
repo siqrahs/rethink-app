@@ -3057,4 +3057,12 @@
     <string name="dolphin_quote_lost_we_meant_it" translatable="false">Lost? We meant to do that.</string>
     <string name="dolphin_quote_nothing_suspicious" translatable="false">Nothing suspicious. Just swimming.</string>
 
+    <!-- Tor Module -->
+    <string name="tor_module_name">Tor Module</string>
+    <string name="tor_panel_desc">Atur native Tor yang berjalan di dalam layanan VPN</string>
+    <string name="tor_status_off">Mati</string>
+    <string name="tor_status_on">Hidup</string>
+    <string name="lbl_socks_port_placeholder">SOCKS: —</string>
+    <string name="torrc_saved_toast">Berkas torrc tersimpan</string>
+
 </resources>

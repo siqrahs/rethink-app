@@ -174,7 +174,6 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
     private val connectionTrackerRepository by inject<ConnectionTrackerRepository>()
     private val dnsLogRepository by inject<DnsLogRepository>()
     private val torModule by inject<TorModule>()
-    private val persistentState by inject<PersistentState>()
 
     private var isVpnActivated: Boolean = false
 
