@@ -58,7 +58,7 @@ firebaseBom = "34.18.0"
 benchmarkMacroJunit4 = "1.3.3"
 uiautomator = "2.3.0"
 ksp = "2.3.9"
-tor-android = "0.4.9.18.2"
+tor-android = "0.4.8.16"
 
 [libraries]
 androidToolsBuildGradle = { module = "com.android.tools.build:gradle", version.ref = "agp" }

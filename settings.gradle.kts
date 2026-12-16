@@ -26,7 +26,7 @@ dependencyResolutionManagement {
         // Guardian Project Maven Repository (hosts tor-android AAR)
         maven {
             name = "GuardianProject"
-            url = uri("https://guardianproject.github.io/maven2/")
+            url = uri("https://raw.githubusercontent.com/guardianproject/gpmaven/master")
         }
 
         // firestack AAR is not on google()/mavenCentral(); it must be fetched
