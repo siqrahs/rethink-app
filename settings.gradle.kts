@@ -3,6 +3,14 @@ include(":app")
 include(":benchmark")
 include(":tor-module")
 
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
 dependencyResolutionManagement {
     versionCatalogs {
         create("libs") {
