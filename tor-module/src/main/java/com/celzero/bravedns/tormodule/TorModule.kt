@@ -52,15 +52,16 @@ class TorModule(private val context: Context) {
 
     /**
      * Hentikan Tor. Meminta TorService mengakhiri proses native Tor.
+     * ACTION_STOP di TorService adalah private, jadi gunakan stopService()
+     * yang akan memicu onDestroy() -> shutdownTor().
      */
     fun stop() {
         if (_status.value == TorService.STATUS_OFF) return
         _status.value = TorService.STATUS_STOPPING
         val intent = Intent(context, TorService::class.java).apply {
-            action = TorService.ACTION_STOP
             setPackage(context.packageName)
         }
-        context.startService(intent)
+        context.stopService(intent)
         unbind()
         _status.value = TorService.STATUS_OFF
     }
@@ -84,6 +85,18 @@ class TorModule(private val context: Context) {
 
     /** Referensi ke TorService yang sedang di-bind (null jika belum terbind). */
     val service: TorService? get() = boundService
+
+    /** Port SOCKS yang digunakan Tor untuk proxy, atau 0 jika belum siap. */
+    val socksPort: Int
+        get() = boundService?.let { it.socksPort } ?: 0
+
+    /** Port HTTP tunnel yang digunakan Tor, atau 0 jika belum siap. */
+    val httpTunnelPort: Int
+        get() = boundService?.let { it.httpTunnelPort } ?: 0
+
+    /** Koneksi control port Tor, atau null jika belum siap. */
+    val controlConnection: net.freehaven.tor.control.TorControlConnection?
+        get() = boundService?.torControlConnection
 
     internal fun onServiceConnected(service: TorService) {
         boundService = service
