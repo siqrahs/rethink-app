@@ -108,8 +108,6 @@ class TorConfigFragment : Fragment(R.layout.fragment_tor_config) {
         val running = torModule.isRunning
         b.torEnableSwitch.isChecked = running
         b.torStatusValue.text = if (running) getString(R.string.tor_status_on) else getString(R.string.tor_status_off)
-        val socks = torModule.socksPort
-        b.torSocksPort.text = if (socks > 0) "SOCKS: $socks" else getString(R.string.lbl_socks_port_placeholder)
     }
 
     private suspend fun loadTorrc() {

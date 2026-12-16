@@ -25,7 +25,7 @@ import java.io.File
  */
 class TorModule(private val context: Context) {
 
-    private val serviceConnection = TorServiceConnection()
+    private val serviceConnection = TorServiceConnection(this)
     private var boundService: TorService? = null
 
     private val _status = MutableStateFlow(TorService.STATUS_OFF)
@@ -34,9 +34,6 @@ class TorModule(private val context: Context) {
     /** Apakah Tor sedang berjalan (status ON). */
     val isRunning: Boolean
         get() = _status.value == TorService.STATUS_ON
-
-    /** Nama komponen TorService yang digunakan oleh aplikasi ini. */
-    val torServiceComponent = android.content.ComponentName(context.packageName, TorService::class.java.name)
 
     /**
      * Mulai Tor. Meminta TorService memulai proses native Tor (libtor.so) dengan
@@ -88,18 +85,6 @@ class TorModule(private val context: Context) {
     /** Referensi ke TorService yang sedang di-bind (null jika belum terbind). */
     val service: TorService? get() = boundService
 
-    /** Koneksi control port Tor (untuk perintah kontrol/event), atau null. */
-    val controlConnection: net.freehaven.tor.control.TorControlConnection?
-        get() = boundService?.torControlConnection
-
-    /** Port SOCKS yang digunakan Tor untuk proxy, atau 0 jika belum siap. */
-    val socksPort: Int
-        get() = boundService?.socksPort ?: 0
-
-    /** Port HTTP tunnel yang digunakan Tor, atau 0 jika belum siap. */
-    val httpTunnelPort: Int
-        get() = boundService?.httpTunnelPort ?: 0
-
     internal fun onServiceConnected(service: TorService) {
         boundService = service
         _status.value = TorService.STATUS_ON
@@ -131,22 +116,14 @@ class TorModule(private val context: Context) {
 }
 
 /** Koneksi layanan ke TorService. */
-class TorServiceConnection : ServiceConnection {
-    private var callback: ((TorService) -> Unit)? = null
-    private var disconnected: (() -> Unit)? = null
-
-    fun setListener(connected: (TorService) -> Unit, disconnected: (() -> Unit)? = null) {
-        this.callback = connected
-        this.disconnected = disconnected
-    }
-
+class TorServiceConnection(private val torModule: TorModule) : ServiceConnection {
     override fun onServiceConnected(name: android.content.ComponentName, binder: IBinder) {
         val binderObj = binder as? org.torproject.jni.TorService.LocalBinder
             ?: return
-        callback?.invoke(binderObj.getService())
+        torModule.onServiceConnected(binderObj.getService())
     }
 
     override fun onServiceDisconnected(name: android.content.ComponentName) {
-        disconnected?.invoke()
+        torModule.onServiceDisconnected()
     }
 }
