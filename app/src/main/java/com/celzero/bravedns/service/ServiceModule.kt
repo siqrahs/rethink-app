@@ -17,6 +17,7 @@ package com.celzero.bravedns.service
 
 import com.celzero.bravedns.database.RefreshDatabase
 import com.celzero.bravedns.iab.SecureIdentityStore
+import com.celzero.bravedns.tormodule.TorModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -31,6 +32,8 @@ object ServiceModule {
         // Registered here (main) so both PipKeyManager (main) and BillingServerRepository
         // (play/website) share the same singleton and never diverge on stored values.
         single { SecureIdentityStore(androidContext()) }
+        // TorModule: pembungkus guardianproject/tor-android (native Tor), direbase upstream.
+        single { TorModule(androidContext()) }
     }
 
     val modules = listOf(serviceModules)

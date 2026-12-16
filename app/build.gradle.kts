@@ -525,6 +525,11 @@ dependencies {
     download(libs.githubSeancfoleyIpaddress)
     implementation(libs.githubSeancfoleyIpaddress)
 
+    // Tor (native, bundled via guardianproject/tor-android)
+    implementation(libs.guardianprojectTorAndroid)
+    // Modul terpisah yang membungkus tor-android (direbase upstream)
+    implementation(project(":tor-module"))
+
     testImplementation(libs.junitJunit)
     testImplementation(libs.androidxWorkWorkTesting)
     androidTestImplementation(libs.androidxTestExtJunit)

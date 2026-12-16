@@ -113,6 +113,7 @@ import com.celzero.bravedns.util.IPUtil
 import com.celzero.bravedns.util.InternetProtocol
 import com.celzero.bravedns.util.KnownPorts
 import com.celzero.bravedns.util.NotificationActionType
+import com.celzero.bravedns.tormodule.TorModule
 import com.celzero.bravedns.util.OrbotHelper
 import com.celzero.bravedns.util.Protocol
 import com.celzero.bravedns.util.UIUtils.getAccentColor
@@ -285,6 +286,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
 
     private val appConfig by inject<AppConfig>()
     private val orbotHelper by inject<OrbotHelper>()
+    private val torModule by inject<TorModule>()
     private val persistentState by inject<PersistentState>()
     private val rdb by inject<RefreshDatabase>()
     private val netLogTracker by inject<NetLogTracker>()
@@ -1195,6 +1197,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
             GlobalProxyHandler.start(vpnScope)
 
             startOrbotAsyncIfNeeded()
+            startNativeTorIfNeeded()
 
             val isNewVpn = connectionMonitor.onVpnStart(this)
 
@@ -1421,6 +1424,11 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         if (!appConfig.isOrbotProxyEnabled()) return
 
         io("startOrbot") { orbotHelper.startOrbot(appConfig.getProxyType()) }
+    }
+
+    private suspend fun startNativeTorIfNeeded() {
+        if (!appConfig.isTorModuleEnabled()) return
+        io("startNativeTor") { torModule.start() }
     }
 
     private fun unobserveAppInfos() {
@@ -3006,6 +3014,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         try {
             unregisterAccessibilityServiceState()
             orbotHelper.unregisterReceiver()
+            if (appConfig.isTorModuleEnabled()) torModule.stop()
             unregisterUserPresentReceiver()
         } catch (e: IllegalArgumentException) {
             Logger.w(LOG_TAG_VPN, "Unregister receiver error: ${e.message}")

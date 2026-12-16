@@ -94,6 +94,7 @@ import com.celzero.bravedns.service.LogActivityInterval
 import com.celzero.bravedns.service.LogActivityState
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.ProxyManager
+import com.celzero.bravedns.tormodule.TorModule
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.service.WireguardManager.WG_UPTIME_THRESHOLD
@@ -172,6 +173,8 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
     private val activityAggregator by inject<LogActivityAggregator>()
     private val connectionTrackerRepository by inject<ConnectionTrackerRepository>()
     private val dnsLogRepository by inject<DnsLogRepository>()
+    private val torModule by inject<TorModule>()
+    private val persistentState by inject<PersistentState>()
 
     private var isVpnActivated: Boolean = false
 
@@ -584,6 +587,27 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
             )
         }
 
+        // Tor Module card: toggle native Tor (bundled) di dalam layanan VPN
+        b.fhsCardTorSwitch.setOnCheckedChangeListener { _, isChecked ->
+            persistentState.torModuleEnabled = isChecked
+            if (isChecked) {
+                lifecycleScope.launch(Dispatchers.IO) {
+                    torModule.start()
+                }
+            } else {
+                lifecycleScope.launch(Dispatchers.IO) {
+                    torModule.stop()
+                }
+            }
+            updateTorCardStatus()
+            logEvent(
+                EventType.UI_SETTING_CHANGED,
+                "HomeScreen: Tor Module card toggled",
+                "Tor module enabled: $isChecked from HomeScreenFragment"
+            )
+        }
+        updateTorCardStatus()
+
         b.fhsProtectionLevelTxt.setOnClickListener {
             openRethinkAppInfoIfNeeded()
         }
@@ -660,6 +684,17 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
             showActiveCards()
         } else {
             showDisabledCards()
+        }
+    }
+
+    /** Sinkronkan status Toggle + teks status card Tor Module dengan TorModule. */
+    private fun updateTorCardStatus() {
+        val enabled = persistentState.torModuleEnabled
+        b.fhsCardTorSwitch.isChecked = enabled
+        b.fhsCardTorStatus.text = if (torModule.isRunning) {
+            getString(R.string.tor_status_on)
+        } else {
+            getString(R.string.tor_status_off)
         }
     }
 
@@ -2841,6 +2876,7 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
         startTrafficStats()
         //maybeShowGracePeriodDialog()
         handleRethinkAppStatus()
+        updateTorCardStatus()
     }
 
     private fun handleRethinkAppStatus() {

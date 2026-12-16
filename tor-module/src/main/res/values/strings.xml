@@ -1,0 +1,13 @@
+<resources>
+    <string name="tor_module_name">Tor Module</string>
+    <string name="tor_summary">Native Tor yang dibundling dalam aplikasi (bukan Orbot eksternal)</string>
+    <string name="tor_status_off">Mati</string>
+    <string name="tor_status_on">Hidup</string>
+    <string name="tor_status_starting">Mulai…</string>
+    <string name="tor_status_stopping">Berhenti…</string>
+    <string name="torrc_file_name">torrc</string>
+    <string name="torrc_saved_toast">Berkas torrc tersimpan</string>
+    <string name="lbl_socks_port_placeholder">SOCKS: —</string>
+    <string name="tor_panel_title">Panel Konfigurasi Tor</string>
+    <string name="tor_panel_desc">Atur native Tor yang berjalan di dalam layanan VPN</string>
+</resources>

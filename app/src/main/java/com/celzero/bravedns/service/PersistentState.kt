@@ -94,6 +94,9 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
         // SE Proxy for Anti-Censorship
         const val AUTO_PROXY_ENABLED = "auto_proxy_enabled"
 
+        // Native Tor module (bundled via guardianproject/tor-android, bukan Orbot eksternal)
+        const val TOR_MODULE_ENABLED = "tor_module_enabled"
+
         // Custom LAN IP settings for VPN tunnel
         const val CUSTOM_LAN_MODE_IPS_CHANGED = "custom_lan_mode_ip_changed"
 
@@ -163,6 +166,9 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
 
     // enable / disable logging dns and tcp/udp connections to db
     var logsEnabled by booleanPref("local_logs").withDefault<Boolean>(true)
+
+    // Native Tor module on/off toggle (dikelola oleh UI panel konfigurasi Tor)
+    var torModuleEnabled by booleanPref("tor_module_enabled").withDefault<Boolean>(false)
 
     // the last-set app version; useful to detect an update where the current
     // app version is going to be greater than the one stored, and so, update flow

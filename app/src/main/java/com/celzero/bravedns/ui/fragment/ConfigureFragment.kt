@@ -20,6 +20,8 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
+import androidx.navigation.NavOptions
+import androidx.navigation.fragment.NavHostFragment
 import by.kirich1409.viewbindingdelegate.viewBinding
 import com.celzero.bravedns.R
 import com.celzero.bravedns.RethinkDnsApplication.Companion.DEBUG
@@ -52,6 +54,7 @@ class ConfigureFragment : Fragment(R.layout.fragment_configure) {
         FIREWALL,
         PROXY,
         VPN,
+        TOR,
         OTHERS,
         LOGS,
         ANTI_CENSORSHIP,
@@ -102,6 +105,12 @@ class ConfigureFragment : Fragment(R.layout.fragment_configure) {
         b.fsProxyCard.setOnClickListener {
             // open proxy configuration
             startActivity(ScreenType.PROXY)
+        }
+
+        b.fsTorCard.setOnClickListener {
+            // open Tor module configuration panel
+            NavHostFragment.findNavController(this)
+                .navigate(R.id.torConfigFragment, null, NavOptions.Builder().setPopUpTo(R.id.configureFragment, false).build())
         }
 
         b.fsNetworkCard.setOnClickListener {

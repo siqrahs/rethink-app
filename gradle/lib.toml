@@ -58,6 +58,7 @@ firebaseBom = "34.18.0"
 benchmarkMacroJunit4 = "1.3.3"
 uiautomator = "2.3.0"
 ksp = "2.3.9"
+tor-android = "0.4.9.18.2"
 
 [libraries]
 androidToolsBuildGradle = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -157,6 +158,7 @@ googleFirebaseFirebaseCrashlytics = { module = "com.google.firebase:firebase-cra
 googleFirebaseFirebaseCrashlyticsNdk = { module = "com.google.firebase:firebase-crashlytics-ndk" }
 androidxBenchmarkBenchmarkMacroJunit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmarkMacroJunit4" }
 androidxTestUiautomatorUiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+guardianprojectTorAndroid = { module = "info.guardianproject:tor-android", version.ref = "tor-android" }
 
 [plugins]
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

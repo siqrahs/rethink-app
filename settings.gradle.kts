@@ -1,6 +1,7 @@
 rootProject.name = "rethink"
 include(":app")
 include(":benchmark")
+include(":tor-module")
 
 dependencyResolutionManagement {
     versionCatalogs {
@@ -14,6 +15,11 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Guardian Project Maven Repository (hosts tor-android AAR)
+        maven {
+            name = "GuardianProject"
+            url = uri("https://guardianproject.github.io/maven2/")
+        }
 
         // firestack AAR is not on google()/mavenCentral(); it must be fetched
         // from the repository selected via `firestackRepo` in gradle.properties.

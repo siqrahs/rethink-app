@@ -30,6 +30,10 @@
         android:name="com.celzero.bravedns.ui.fragment.ConfigureFragment"
         android:label="ConfigureFragment" />
     <fragment
+        android:id="@+id/torConfigFragment"
+        android:name="com.celzero.bravedns.ui.fragment.TorConfigFragment"
+        android:label="TorConfigFragment" />
+    <fragment
         android:id="@+id/rethinkPlusDashboardFragment"
         android:name="com.celzero.bravedns.ui.fragment.ServerSelectionFragment"
         android:label="RethinkPlusDashboardFragment" />

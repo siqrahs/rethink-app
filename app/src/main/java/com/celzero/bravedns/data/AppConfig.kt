@@ -1183,6 +1183,9 @@ internal constructor(
         return proxyProvider.isProxyProviderOrbot()
     }
 
+    /** Native Tor module (bundled) on/off, bukan proxy provider Orbot. */
+    fun isTorModuleEnabled(): Boolean = persistentState.torModuleEnabled
+
     fun isWgEnabled(): Boolean {
         val proxyProvider = ProxyProvider.getProxyProvider(persistentState.proxyProvider)
         return proxyProvider.isProxyProviderWireguard()
