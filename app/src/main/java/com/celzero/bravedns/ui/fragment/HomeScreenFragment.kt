@@ -587,7 +587,7 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
         }
 
         // Tor Module card: toggle native Tor (bundled) di dalam layanan VPN
-        b.fhsCardTorSwitch.setOnCheckedChangeListener { _, isChecked ->
+        b.fhsCardTorSwitch?.setOnCheckedChangeListener { _, isChecked ->
             persistentState.torModuleEnabled = isChecked
             if (isChecked) {
                 lifecycleScope.launch(Dispatchers.IO) {
@@ -689,8 +689,8 @@ class HomeScreenFragment : Fragment(R.layout.fragment_home_screen) {
     /** Sinkronkan status Toggle + teks status card Tor Module dengan TorModule. */
     private fun updateTorCardStatus() {
         val enabled = persistentState.torModuleEnabled
-        b.fhsCardTorSwitch.isChecked = enabled
-        b.fhsCardTorStatus.text = if (torModule.isRunning) {
+        b.fhsCardTorSwitch?.isChecked = enabled
+        b.fhsCardTorStatus?.text = if (torModule.isRunning) {
             getString(R.string.tor_status_on)
         } else {
             getString(R.string.tor_status_off)

@@ -15,6 +15,7 @@ import com.celzero.bravedns.tormodule.TorModule
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.UIUtils
 import com.celzero.bravedns.util.Utilities
+import com.celzero.bravedns.util.Utilities.showToastUiCentered
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

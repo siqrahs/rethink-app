@@ -147,6 +147,8 @@ class ConfigureFragment : Fragment(R.layout.fragment_configure) {
                 ScreenType.FIREWALL -> Intent(requireContext(), FirewallActivity::class.java)
                 ScreenType.PROXY -> Intent(requireContext(), ProxySettingsActivity::class.java)
                 ScreenType.VPN -> Intent(requireContext(), TunnelSettingsActivity::class.java)
+                ScreenType.TOR -> NavHostFragment.findNavController(this)
+                    .navigate(R.id.torConfigFragment)
                 ScreenType.OTHERS -> Intent(requireContext(), MiscSettingsActivity::class.java)
                 ScreenType.LOGS -> Intent(requireContext(), NetworkLogsActivity::class.java)
                 ScreenType.ANTI_CENSORSHIP -> Intent(requireContext(), AntiCensorshipActivity::class.java)

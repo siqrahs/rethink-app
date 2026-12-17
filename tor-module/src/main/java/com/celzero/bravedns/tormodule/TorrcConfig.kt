@@ -27,7 +27,7 @@ object TorrcConfig {
 
     /** Tulis isi ke berkas torrc (diganti sepenuhnya). Buat direktori induk jika perlu. */
     fun write(file: File, content: String) {
-        file.parentFile.mkdirs()
+        file.parentFile?.mkdirs()
         FileWriter(file).use { writer ->
             writer.write(content)
         }
@@ -35,7 +35,7 @@ object TorrcConfig {
 
     /** Tambahkan satu baris konfigurasi ke akhir berkas torrc (dengan baris baru). */
     fun append(file: File, line: String) {
-        file.parentFile.mkdirs()
+        file.parentFile?.mkdirs()
         FileWriter(file, true).use { writer ->
             writer.append(line)
             writer.append("\n")
