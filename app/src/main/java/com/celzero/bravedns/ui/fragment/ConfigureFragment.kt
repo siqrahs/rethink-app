@@ -140,20 +140,22 @@ class ConfigureFragment : Fragment(R.layout.fragment_configure) {
     }
 
     private fun startActivity(type: ScreenType) {
-        val intent =
-            when (type) {
-                ScreenType.APPS -> Intent(requireContext(), AppListActivity::class.java)
-                ScreenType.DNS -> Intent(requireContext(), DnsDetailActivity::class.java)
-                ScreenType.FIREWALL -> Intent(requireContext(), FirewallActivity::class.java)
-                ScreenType.PROXY -> Intent(requireContext(), ProxySettingsActivity::class.java)
-                ScreenType.VPN -> Intent(requireContext(), TunnelSettingsActivity::class.java)
-                ScreenType.TOR -> NavHostFragment.findNavController(this)
-                    .navigate(R.id.torConfigFragment)
-                ScreenType.OTHERS -> Intent(requireContext(), MiscSettingsActivity::class.java)
-                ScreenType.LOGS -> Intent(requireContext(), NetworkLogsActivity::class.java)
-                ScreenType.ANTI_CENSORSHIP -> Intent(requireContext(), AntiCensorshipActivity::class.java)
-                ScreenType.ADVANCED -> Intent(requireContext(), AdvancedSettingActivity::class.java)
-            }
+        if (type == ScreenType.TOR) {
+            // Tor Module opens via Navigation component (fragment), not an Activity intent
+            NavHostFragment.findNavController(this).navigate(R.id.torConfigFragment)
+            return
+        }
+        val intent = when (type) {
+            ScreenType.APPS -> Intent(requireContext(), AppListActivity::class.java)
+            ScreenType.DNS -> Intent(requireContext(), DnsDetailActivity::class.java)
+            ScreenType.FIREWALL -> Intent(requireContext(), FirewallActivity::class.java)
+            ScreenType.PROXY -> Intent(requireContext(), ProxySettingsActivity::class.java)
+            ScreenType.VPN -> Intent(requireContext(), TunnelSettingsActivity::class.java)
+            ScreenType.OTHERS -> Intent(requireContext(), MiscSettingsActivity::class.java)
+            ScreenType.LOGS -> Intent(requireContext(), NetworkLogsActivity::class.java)
+            ScreenType.ANTI_CENSORSHIP -> Intent(requireContext(), AntiCensorshipActivity::class.java)
+            ScreenType.ADVANCED -> Intent(requireContext(), AdvancedSettingActivity::class.java)
+        }
 
         if (type == ScreenType.OTHERS) {
             miscSettingsResultLauncher.launch(intent)

@@ -90,7 +90,7 @@ class TorConfigFragment : Fragment(R.layout.fragment_tor_config) {
                 torModule.writeTorrc(content)
                 withContext(Dispatchers.Main) {
                     if (isAdded) {
-                        UIUtils.showToastUiCentered(
+                        Utilities.showToastUiCentered(
                             requireContext(),
                             getString(R.string.torrc_saved_toast),
                             Toast.LENGTH_SHORT
