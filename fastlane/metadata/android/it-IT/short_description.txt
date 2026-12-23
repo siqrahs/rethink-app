@@ -1,1 +1,0 @@
-Firewall per app, VPN WireGuard, monitor di rete, blocca malware, cambia DNS.
